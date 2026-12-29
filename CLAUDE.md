@@ -33,7 +33,8 @@ Created in T01 unless marked. Correct this list if a command changes.
 | `npm test` | Unit tests |
 | `npm run build` | Production build |
 | `npx supabase start` | Start the local database; needs Docker (T02) |
-| `npm run test:db` | Database tests (T02) |
+| `npx supabase db reset` | Rebuild the local database from migrations and sample data (T02) |
+| `npm run test:db` | Database tests; the local database must be running (T02) |
 | `npm run test:e2e` | Browser tests (T19) |
 
 ## Conventions
