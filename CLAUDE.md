@@ -1,0 +1,53 @@
+# BidArena_SC
+
+A live sports auction for Bangladeshi universities. Student team managers bid virtual points on football or cricket players, an admin controls the auction, and spectators watch by link. Target date: 1 January 2027.
+
+Stack: Next.js, TypeScript, Tailwind CSS, Supabase, Vercel.
+
+## Mandatory
+
+**Read and follow `GIT_RULES.md` before any Git or GitHub action. It is mandatory and has no exceptions beyond those written in it.** Never merge or approve a PR, and never push to `main`.
+
+## When to read each file
+
+| File | Read it |
+|---|---|
+| `GIT_RULES.md` | At the start of every session |
+| `PLAN.md` | Before choosing or starting a task |
+| `PRD.md` | Before building or changing any behaviour |
+| `ARCHITECTURE.md` | Before touching the database, API, live updates, CI or deployment |
+| `DESIGN.md` | Before creating or changing any screen |
+| `REVIEW.md` | Before opening a PR, to check your own work |
+
+If files disagree, or a requirement is unclear, stop and ask. Do not invent requirements.
+
+## Planned commands
+
+Created in T01 unless marked. Correct this list if a command changes.
+
+| Command | Purpose |
+|---|---|
+| `npm ci` | Install dependencies |
+| `npm run dev` | Start the app |
+| `npm run lint` | ESLint and TypeScript checks |
+| `npm test` | Unit tests |
+| `npm run build` | Production build |
+| `npx supabase start` | Start the local database; needs Docker (T02) |
+| `npm run test:db` | Database tests (T02) |
+| `npm run test:e2e` | Browser tests (T19) |
+
+## Conventions
+
+- Put auction rules in database functions. The browser displays state and sends requests only.
+- Use strict TypeScript. Avoid `any`, and generate database types instead of writing them by hand.
+- Use server components by default, and client components only where interaction or live data needs them.
+- Name components in `PascalCase`, other TypeScript files in `kebab-case`, and database items in `snake_case`.
+- Store points as integers and times as UTC.
+- Turn error codes into user messages in one place: `src/lib/auction/`.
+- Use design tokens, never raw colour values in components.
+- Write tests in the same PR as the behaviour.
+- Never commit secrets or real student data. Ask the owner to enter secrets directly in GitHub or Vercel.
+
+## Working with the owner
+
+The owner builds with AI help. Explain decisions and manual steps in simple words, one step at a time. After opening a PR, say what to test, then stop and wait.

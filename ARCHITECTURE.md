@@ -1,0 +1,228 @@
+# BidArena_SC: Architecture
+
+Requirement IDs refer to [PRD.md](PRD.md).
+
+## 1. Tech stack
+
+| Part | Choice | Reason for this project |
+|---|---|---|
+| App | Next.js (App Router), TypeScript | Screens and the few server routes live in one project |
+| Styling | Tailwind CSS | DESIGN.md tokens become theme values |
+| Database | Supabase Postgres | Row locks decide safely between simultaneous bids |
+| Live updates | Supabase Realtime | No separate WebSocket server to host |
+| Login and photos | Supabase Auth and Storage | Same free project, same access rules |
+| Hosting | Vercel Hobby | Free, with a preview link per PR |
+| Unit tests | Vitest | Fast tests for display and timer logic |
+| Database tests | pgTAP through the Supabase CLI | The auction rules live in the database |
+| Browser tests | Playwright | Can run admin, manager and spectator together |
+
+Use current stable versions at setup and commit the lockfile. The package manager is npm.
+
+**Free-plan limits (R28).** Vercel Hobby is for non-commercial use. Supabase allows two free projects and pauses inactive ones, so open the production project the day before an event. Recheck both providers' limits during T03.
+
+## 2. System diagram
+
+```mermaid
+flowchart LR
+  A[Admin browser] --> N[Next.js on Vercel]
+  M[Manager browser] --> N
+  S[Spectator browser] --> N
+  A -->|rule functions| P[(Supabase Postgres)]
+  M -->|place_bid| P
+  S -->|read state| P
+  P -->|auction changed| R[Supabase Realtime]
+  R --> A
+  R --> M
+  R --> S
+  N -->|account creation only| U[Supabase Auth]
+  A -->|photo upload| F[Supabase Storage]
+```
+
+**Main decision:** every auction rule runs inside a Postgres function. The browser never calculates whether a bid is valid; it only displays the result. Each function locks the auction row first, so actions happen strictly one after another.
+
+## 3. Folder structure
+
+```text
+src/
+  app/
+    page.tsx                         current auction, or "No live auction"
+    login/
+    live/[auctionId]/                live room (R1-R5, R18)
+    team/                            manager panel (R6-R9)
+    admin/                           auction list
+    admin/auctions/[id]/setup/       settings, teams, managers, players
+    admin/auctions/[id]/control/     live control (R10-R14)
+    api/                             routes listed in section 6
+  components/ui/                     base components from DESIGN.md
+  components/auction/                player card, timer, bid panel, team list
+  lib/auction/                       state hook, clock, error messages
+  lib/supabase/                      browser, server and admin clients
+supabase/
+  migrations/
+  tests/                             pgTAP
+  seed.sql                           invented data only
+e2e/                                 Playwright
+.github/workflows/                   ci.yml, deploy.yml
+```
+
+## 4. Data model
+
+```mermaid
+erDiagram
+  PROFILES ||--o{ TEAMS : manages
+  AUCTIONS ||--o{ TEAMS : has
+  AUCTIONS ||--o{ PLAYERS : has
+  AUCTIONS ||--o{ LOTS : has
+  PLAYERS ||--o{ LOTS : "offered in"
+  LOTS ||--o{ BIDS : receives
+  TEAMS ||--o{ BIDS : places
+  AUCTIONS ||--o{ ACTIONS : records
+```
+
+| Table | Main columns | Rules |
+|---|---|---|
+| `profiles` | id (auth user), display_name, role (`admin`, `manager`) | Role is never editable by its owner |
+| `auctions` | id, name, sport (`football`, `cricket`), status (`draft`, `live`, `paused`, `ended`), budget, min_squad, max_squad, min_base_price, increment, version | At most one row is `live` or `paused` (R21) |
+| `teams` | id, auction_id, name, manager_id | A manager has at most one team per auction |
+| `players` | id, auction_id, name, department, photo_path, base_price | base_price >= the auction's min_base_price |
+| `lots` | id, auction_id, player_id, status (`open`, `sold`, `unsold`, `cancelled`), ends_at, remaining_ms, current_bid_id | One `open` lot per auction; one `sold` lot per player |
+| `bids` | id, lot_id, team_id, amount, created_at, voided_at | Rows are voided, never deleted |
+| `actions` | id, auction_id, type, lot_id, bid_id, created_at, undone_at | Ordered log used by Undo |
+
+All amounts are integers. Sport is stored once, on the auction. Purchases and remaining budget are calculated from `sold` lots, not stored, so an undo cannot leave them out of step.
+
+## 5. Auction rules
+
+### Lot states
+
+```mermaid
+stateDiagram-v2
+  [*] --> Bidding: open_lot
+  Bidding --> Bidding: place_bid
+  Bidding --> Decision: time ends or close_bidding
+  Decision --> Sold: mark_sold
+  Decision --> Unsold: mark_unsold
+  Sold --> Decision: undo
+  Unsold --> Decision: undo
+  Decision --> Bidding: undo bid or close
+  Bidding --> [*]: undo open_lot
+```
+
+Bidding and Decision are both stored as `open`. The lot is in Decision when database time has reached `ends_at`, so no background timer job is needed.
+
+### Timer (R5, R24)
+
+- `ends_at` is set by the database: 30 seconds after `open_lot`. A bid with less than 15 seconds left sets it to 15 seconds from now.
+- Pause stores the time left in `remaining_ms` and clears `ends_at`. Resume reverses this. A lot already in Decision keeps 0 ms.
+- Each state response includes `server_now`. The browser uses it to correct its own clock when drawing the countdown.
+
+### Budget rule
+
+```text
+budget_left  = budget - sum of prices of players bought
+still_needed = max(0, min_squad - players_owned - 1)
+max_bid      = budget_left - still_needed x min_base_price
+```
+
+Example: budget 10,000, minimum squad 5, lowest base price 500. A team owns 2 players bought for 4,000. It has 6,000 left, still needs 2 more after this one, and so can bid up to 5,000.
+
+This guarantees points for the lowest base price, not for more expensive players. The admin should offer enough low-priced players.
+
+### Undo rules
+
+Undo takes the newest `actions` row that is not yet undone and reverses it.
+
+| Action | Result of undo |
+|---|---|
+| `open_lot` | Lot becomes `cancelled`; the player is available again |
+| `bid` | Bid is voided, the previous valid bid becomes current, timer set to 15 seconds |
+| `close_bidding` | Bidding reopens for 15 seconds |
+| `mark_sold`, `mark_unsold` | Lot returns to Decision |
+
+If the auction is paused, the 15 seconds are stored and start on Resume. Undo is unavailable in `draft` and `ended`.
+
+## 6. API design
+
+### Database functions
+
+| Function | Caller | Purpose |
+|---|---|---|
+| `get_auction_state(auction_id)` | Anyone | Full state for a non-draft auction: lot, bids, teams, budgets, max bids, squads, `server_now` |
+| `place_bid(lot_id, amount)` | Manager | Accepts only the exact next bid, so a stale screen cannot overbid |
+| `start_auction`, `pause_auction`, `resume_auction`, `end_auction` | Admin | R10 |
+| `open_lot(auction_id, player_id)` | Admin | R11 |
+| `set_increment(auction_id, amount)`, `close_bidding(lot_id)` | Admin | R12 |
+| `mark_sold(lot_id)`, `mark_unsold(lot_id)` | Admin | R13 |
+| `undo_last_action(auction_id)` | Admin | R14; allowed while live or paused |
+
+The team in `place_bid` comes from the logged-in user, never from the request. Except for `undo_last_action`, lot actions and `place_bid` require status `live`.
+
+Error codes: `FORBIDDEN`, `NOT_LIVE`, `BIDDING_CLOSED`, `OUTBID`, `ALREADY_HIGHEST`, `OVER_MAX_BID`, `SQUAD_FULL`, `LOT_ALREADY_OPEN`, `PLAYER_UNAVAILABLE`, `DECISION_NOT_READY`, `NO_BIDS`, `NOTHING_TO_UNDO`, `AUCTION_ALREADY_ACTIVE`, `SETUP_INVALID`.
+
+### Server routes
+
+| Route | Purpose |
+|---|---|
+| `POST /api/admin/managers` | Create a manager account (R19) |
+| `POST /api/admin/managers/[id]/password` | Reset a manager's password (R19) |
+| `GET /api/health` | Deployment check |
+
+The two admin routes verify the caller's admin role before using the secret key. Setup screens read and write auctions, teams and players directly through Supabase under the access rules below.
+
+### Live update flow (R4)
+
+1. Every successful change increases `auctions.version` in the same transaction.
+2. Browsers subscribe to that auction row.
+3. On a change, reconnect or tab focus, the browser calls `get_auction_state` and replaces its state.
+4. If Realtime is disconnected, it polls every 5 seconds until it returns.
+
+## 7. Security
+
+- Row Level Security is on for every table.
+- Anonymous visitors and managers can read non-draft rows of `auctions` only; all other auction data comes through `get_auction_state`. Users can read their own profile.
+- Admins can edit setup tables. Nobody can write `lots`, `bids` or `actions`, or change an auction's status, except through the functions.
+- After Start, the database rejects changes to budget, squad sizes and lowest base price.
+- Public sign-up is disabled in Supabase. The first admin is created by hand in the Supabase dashboard.
+- Player photos: publicly readable bucket, admin-only upload, JPEG/PNG/WebP, 2 MB maximum.
+
+| Variable | Where |
+|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Browser and server |
+| `SUPABASE_SECRET_KEY` | Vercel server only |
+| `SUPABASE_ACCESS_TOKEN`, `STAGING_PROJECT_REF`, `STAGING_DB_PASSWORD`, `PROD_PROJECT_REF`, `PROD_DB_PASSWORD` | GitHub Actions secrets |
+| `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | GitHub Actions secrets |
+
+## 8. CI/CD pipeline (R16)
+
+```mermaid
+flowchart LR
+  PR[Pull request] --> L[lint]
+  PR --> T[test]
+  PR --> B[build]
+  PR --> V[Vercel preview]
+  L --> G{All pass and owner reviewed?}
+  T --> G
+  B --> G
+  G -->|owner merges| M[main]
+  M --> D[Migrate production database]
+  D --> X[Deploy to Vercel production]
+  X --> H[Check /api/health]
+```
+
+- `ci.yml` runs on every PR with three jobs named exactly `lint`, `test` and `build`. These names become the required checks, so do not rename them.
+- `lint` covers ESLint and TypeScript. `test` covers Vitest, then pgTAP from T02 and Playwright from T19, against a temporary local Supabase.
+- `deploy.yml` runs on every push to `main`, one run at a time. If the migration fails, the app is not deployed.
+- Vercel's Git integration creates previews only. Its automatic deployment of `main` is turned off, so `deploy.yml` is the only path to production.
+
+## 9. Deployment
+
+| Environment | App | Database |
+|---|---|---|
+| Local | `npm run dev` | Local Supabase (needs Docker) |
+| Preview | Vercel preview per PR | Staging project, invented data |
+| Production | Vercel production | Production project |
+
+- A PR that changes the database also applies its migrations to staging. Staging is shared, so only one such PR should be open at a time.
+- Migrations are never edited after merging. A fix is a new migration.
+- To roll back the app, promote the previous Vercel deployment. Keep migrations compatible with the previous app version so this stays safe.
+- `Assumption:` use the Mumbai region for Supabase and Vercel functions, as it is close to Bangladesh.
