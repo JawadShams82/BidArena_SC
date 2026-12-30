@@ -34,6 +34,19 @@ jobs:
           check VERCEL_TOKEN '^[^[:space:]]+$'
           check VERCEL_ORG_ID '^(team_)?[A-Za-z0-9]{20,}$'
           check VERCEL_PROJECT_ID '^prj_[A-Za-z0-9]+$'
+          kind() {
+            local v="${!1}" t; t="$(echo "$v" | xargs -0 printf "%s" | sed -e "s/^[[:space:]]*//" -e "s/[[:space:]]*$//" | tr -d "\r")"
+            [ -z "$v" ] && echo "$1: EMPTY"
+            [ "$(printf "%s" "$v" | wc -l)" -gt 0 ] && echo "$1: has a line break"
+            [[ "$v" =~ ^[[:space:]] ]] && echo "$1: starts with a space"
+            [[ "$v" =~ [[:space:]]$ ]] && echo "$1: ends with a space"
+            [[ "$t" =~ [[:space:]] ]] && echo "$1: has a space in the middle"
+            [[ "$v" == *"$1"* ]] && echo "$1: contains its own name"
+            [[ "$v" == *"="* ]] && echo "$1: contains an equals sign"
+            [[ "$v" =~ [\"\x27\`] ]] && echo "$1: contains a quote mark"
+            return 0
+          }
+          for n in SUPABASE_ACCESS_TOKEN STAGING_PROJECT_REF PROD_PROJECT_REF STAGING_DB_PASSWORD PROD_DB_PASSWORD VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do kind "$n"; done
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
