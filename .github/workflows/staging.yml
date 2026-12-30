@@ -23,6 +23,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Refuse to run if staging and production are the same project
+        env:
+          STAGING_PROJECT_REF: ${{ secrets.STAGING_PROJECT_REF }}
+          PROD_PROJECT_REF: ${{ secrets.PROD_PROJECT_REF }}
+        run: test -n "$STAGING_PROJECT_REF" && test "$STAGING_PROJECT_REF" != "$PROD_PROJECT_REF"
+
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
