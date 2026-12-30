@@ -14,6 +14,26 @@ jobs:
       NEXT_TELEMETRY_DISABLED: 1
     steps:
       - uses: actions/checkout@v7
+      - name: Secret formats only, never values
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          STAGING_PROJECT_REF: ${{ secrets.STAGING_PROJECT_REF }}
+          PROD_PROJECT_REF: ${{ secrets.PROD_PROJECT_REF }}
+          STAGING_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
+          PROD_DB_PASSWORD: ${{ secrets.PROD_DB_PASSWORD }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          check() { if [[ "${!1}" =~ $2 ]]; then echo "$1: format OK"; else echo "$1: format WRONG"; fi; }
+          check SUPABASE_ACCESS_TOKEN '^sbp_[A-Za-z0-9_]+$'
+          check STAGING_PROJECT_REF '^[a-z]{20}$'
+          check PROD_PROJECT_REF '^[a-z]{20}$'
+          check STAGING_DB_PASSWORD '^[^[:space:]]+$'
+          check PROD_DB_PASSWORD '^[^[:space:]]+$'
+          check VERCEL_TOKEN '^[^[:space:]]+$'
+          check VERCEL_ORG_ID '^(team_)?[A-Za-z0-9]{20,}$'
+          check VERCEL_PROJECT_ID '^prj_[A-Za-z0-9]+$'
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
