@@ -1,5 +1,5 @@
 name: Temporary production check
-# Read-only check of the production secrets. Removed before review.
+# Read-only check of which Vercel setting names exist. Removed before review.
 on:
   pull_request:
 permissions:
@@ -8,76 +8,25 @@ jobs:
   check:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [production, preview]
     env:
       VERCEL: npx --yes vercel@69.11.1
-      NEXT_TELEMETRY_DISABLED: 1
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      TARGET: ${{ matrix.target }}
     steps:
-      - uses: actions/checkout@v7
-      - name: Secret formats only, never values
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          STAGING_PROJECT_REF: ${{ secrets.STAGING_PROJECT_REF }}
-          PROD_PROJECT_REF: ${{ secrets.PROD_PROJECT_REF }}
-          STAGING_DB_PASSWORD: ${{ secrets.STAGING_DB_PASSWORD }}
-          PROD_DB_PASSWORD: ${{ secrets.PROD_DB_PASSWORD }}
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      - name: Setting names only, never values
         run: |
-          check() { if [[ "${!1}" =~ $2 ]]; then echo "$1: format OK"; else echo "$1: format WRONG"; fi; }
-          check SUPABASE_ACCESS_TOKEN '^sbp_[A-Za-z0-9_]+$'
-          check STAGING_PROJECT_REF '^[a-z]{20}$'
-          check PROD_PROJECT_REF '^[a-z]{20}$'
-          check STAGING_DB_PASSWORD '^[^[:space:]]+$'
-          check PROD_DB_PASSWORD '^[^[:space:]]+$'
-          check VERCEL_TOKEN '^[^[:space:]]+$'
-          check VERCEL_ORG_ID '^(team_)?[A-Za-z0-9]{20,}$'
-          check VERCEL_PROJECT_ID '^prj_[A-Za-z0-9]+$'
-          kind() {
-            local v="${!1}" t; t="$(echo "$v" | xargs -0 printf "%s" | sed -e "s/^[[:space:]]*//" -e "s/[[:space:]]*$//" | tr -d "\r")"
-            [ -z "$v" ] && echo "$1: EMPTY"
-            [ "$(printf "%s" "$v" | wc -l)" -gt 0 ] && echo "$1: has a line break"
-            [[ "$v" =~ ^[[:space:]] ]] && echo "$1: starts with a space"
-            [[ "$v" =~ [[:space:]]$ ]] && echo "$1: ends with a space"
-            [[ "$t" =~ [[:space:]] ]] && echo "$1: has a space in the middle"
-            [[ "$v" == *"$1"* ]] && echo "$1: contains its own name"
-            [[ "$v" == *"="* ]] && echo "$1: contains an equals sign"
-            [[ "$v" =~ [\"\x27\`] ]] && echo "$1: contains a quote mark"
-            return 0
-          }
-          for n in SUPABASE_ACCESS_TOKEN STAGING_PROJECT_REF PROD_PROJECT_REF STAGING_DB_PASSWORD PROD_DB_PASSWORD VERCEL_TOKEN VERCEL_ORG_ID VERCEL_PROJECT_ID; do kind "$n"; done
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - name: Production database, dry run only
-        env:
-          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.PROD_DB_PASSWORD }}
-          PROJECT_REF: ${{ secrets.PROD_PROJECT_REF }}
-        run: |
-          npx supabase link --project-ref "$PROJECT_REF"
-          npx supabase db push --remote --dry-run --yes
-      - name: Staging and production must be different projects
-        if: always()
-        env:
-          A: ${{ secrets.STAGING_PROJECT_REF }}
-          B: ${{ secrets.PROD_PROJECT_REF }}
-        run: test "$A" != "$B"
-      - name: Vercel settings and production build, no deployment
-        if: always()
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-        run: |
-          $VERCEL pull --yes --environment=production
+          $VERCEL pull --yes --environment="$TARGET" >/dev/null 2>&1 && echo "pull: worked" || echo "pull: FAILED"
+          code=0; $VERCEL env ls "$TARGET" >out.txt 2>err.txt || code=$?
+          echo "env ls: exit $code, stdout $(wc -l <out.txt) lines, stderr $(wc -l <err.txt) lines"
+          echo "names in pulled file:"; cut -d= -f1 ".vercel/.env.$TARGET.local" | grep -E '^[A-Z][A-Z0-9_]*$' | sort || true
           for n in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY SUPABASE_SECRET_KEY; do
-            for e in production preview; do
-              if $VERCEL env ls "$e" 2>/dev/null | grep -q "$n"; then echo "$e has $n"; else echo "$e is MISSING $n"; fi
-            done
+            if cat out.txt err.txt | grep -qw "$n"; then echo "RESULT $TARGET has $n"; else echo "RESULT $TARGET is MISSING $n"; fi
           done
-          $VERCEL build --prod
-          grep -rho '"regions":[^]]*]' .vercel/output --include=.vc-config.json --include=config.json | sort | uniq -c || true
+          echo "all listed names:"; cat out.txt err.txt | grep -oE '\b[A-Z][A-Z0-9]*(_[A-Z0-9]+)+\b' | sort -u || true
