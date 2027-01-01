@@ -232,8 +232,8 @@ create temp table seen as
   select public.get_auction_state('a0000000-0000-4000-8000-000000000001') as state;
 select is(
   (select array_agg(key order by key) from seen, jsonb_object_keys(state) key),
-  array['auction', 'lot', 'server_now', 'teams'],
-  'the state has its four parts'
+  array['auction', 'last_action', 'lot', 'server_now', 'teams'],
+  'the state has its five parts'
 );
 select ok(
   (select abs(extract(epoch from (state ->> 'server_now')::timestamptz - clock_timestamp())) < 1
