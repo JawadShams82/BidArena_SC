@@ -1,5 +1,5 @@
 name: Temporary production check
-# Read-only check of which Vercel setting names exist. Removed before review.
+# Read-only check of the Vercel settings, printing verdicts only. Removed before review.
 on:
   pull_request:
 permissions:
@@ -19,14 +19,23 @@ jobs:
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
       TARGET: ${{ matrix.target }}
+      REF: ${{ matrix.target == 'production' && secrets.PROD_PROJECT_REF || secrets.STAGING_PROJECT_REF }}
     steps:
-      - name: Setting names only, never values
+      - name: Settings, verdicts only, never values
         run: |
-          $VERCEL pull --yes --environment="$TARGET" >/dev/null 2>&1 && echo "pull: worked" || echo "pull: FAILED"
-          code=0; $VERCEL env ls "$TARGET" >out.txt 2>err.txt || code=$?
-          echo "env ls: exit $code, stdout $(wc -l <out.txt) lines, stderr $(wc -l <err.txt) lines"
-          echo "names in pulled file:"; cut -d= -f1 ".vercel/.env.$TARGET.local" | grep -E '^[A-Z][A-Z0-9_]*$' | sort || true
+          $VERCEL pull --yes --environment="$TARGET" >/dev/null 2>&1 || echo "RESULT $TARGET pull FAILED"
+          $VERCEL env ls "$TARGET" >list.txt 2>&1 || echo "RESULT $TARGET list FAILED"
+          f=".vercel/.env.$TARGET.local"
+          val() { sed -n "s/^$1=//p" "$f" | sed -e 's/^"//' -e 's/"$//'; }
           for n in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY SUPABASE_SECRET_KEY; do
-            if cat out.txt err.txt | grep -qw "$n"; then echo "RESULT $TARGET has $n"; else echo "RESULT $TARGET is MISSING $n"; fi
+            if grep -qw "$n" list.txt; then echo "RESULT $TARGET has $n"; else echo "RESULT $TARGET is MISSING $n"; fi
+            v="$(val "$n")"
+            if [ -z "$v" ]; then echo "RESULT $TARGET $n value is hidden or empty"; elif [[ "$v" =~ [[:space:]] ]]; then echo "RESULT $TARGET $n contains a SPACE"; fi
           done
-          echo "all listed names:"; cat out.txt err.txt | grep -oE '\b[A-Z][A-Z0-9]*(_[A-Z0-9]+)+\b' | sort -u || true
+          url="$(val NEXT_PUBLIC_SUPABASE_URL)"; pub="$(val NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)"; sec="$(val SUPABASE_SECRET_KEY)"
+          [ "$url" = "https://$REF.supabase.co" ] && echo "RESULT $TARGET URL is the right project" || echo "RESULT $TARGET URL does NOT match the expected project"
+          [[ "$pub" == sb_publishable_* ]] && echo "RESULT $TARGET publishable key has the right start" || echo "RESULT $TARGET publishable key start is not confirmed"
+          [[ "$sec" == sb_secret_* ]] && echo "RESULT $TARGET secret key has the right start" || echo "RESULT $TARGET secret key start is not confirmed"
+          code="$(curl -s -m 15 -o s.json -w '%{http_code}' -H "apikey: $pub" "https://$REF.supabase.co/auth/v1/settings" || true)"
+          echo "RESULT $TARGET publishable key accepted by expected project: HTTP $code"
+          echo "RESULT $TARGET public sign-up disabled: $(jq -r .disable_signup s.json 2>/dev/null || echo unknown)"
