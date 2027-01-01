@@ -1,7 +1,7 @@
 -- Who can read and write what (ARCHITECTURE.md section 7). All data is invented.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(52);
+select plan(53);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-000000000001', 'admin@example.test'),
@@ -73,6 +73,12 @@ select bag_eq(
      ('authenticated mark_sold'), ('authenticated mark_unsold'),
      ('authenticated undo_last_action') $$,
   'only the expected functions can be called'
+);
+
+select is(
+  (select string_agg(schemaname || '.' || tablename, ', ') from pg_publication_tables
+   where pubname = 'supabase_realtime'),
+  'public.auctions', 'only changes to auctions are announced'
 );
 
 -- Visitor ---------------------------------------------------------------------
