@@ -175,8 +175,50 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "is_admin":
+            "end_auction":
+{ Args: { "auction_id": string }; Returns: undefined
+                           },
+"get_auction_state":
+{ Args: { "auction_id": string }; Returns: Json
+                           },
+"is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"lock_auction_as_admin":
+{ Args: { "auction_id": string }; Returns: {
+              "budget": number,
+"id": string,
+"increment": number,
+"max_squad": number,
+"min_base_price": number,
+"min_squad": number,
+"name": string,
+"sport": Database["public"]['Enums']["sport"],
+"status": Database["public"]['Enums']["auction_status"],
+"version": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "auctions"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"pause_auction":
+{ Args: { "auction_id": string }; Returns: undefined
+                           },
+"resume_auction":
+{ Args: { "auction_id": string }; Returns: undefined
+                           },
+"setup_problems":
+{ Args: { "auction_id": string }; Returns: Json
+                           },
+"start_auction":
+{ Args: { "auction_id": string }; Returns: undefined
+                           },
+"team_budgets":
+{ Args: { "auction_id": string }; Returns: {
+              "budget_left": number,"max_bid": number,"players_owned": number,"team_id": string
+            }[]
                            },
 "touch_auction":
 { Args: { "auction_id": string }; Returns: {

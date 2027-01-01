@@ -55,11 +55,20 @@ select is_empty(
        and not relrowsecurity $$,
   'every table has row level security'
 );
-select is_empty(
-  $$ select proname from pg_proc p
-     where pronamespace = 'public'::regnamespace and has_function_privilege('anon', p.oid, 'EXECUTE')
+-- Every function that can be called, so an extra one fails this test.
+select bag_eq(
+  $$ select r.role || ' ' || p.proname
+     from unnest(array['anon', 'authenticated']) as r(role)
+     cross join pg_proc p
+     where p.pronamespace = 'public'::regnamespace
+       and has_function_privilege(r.role, p.oid, 'EXECUTE')
        and not exists (select from pg_depend d where d.objid = p.oid and d.deptype = 'e') $$,
-  'visitors can call no function'
+  $$ values
+     ('anon get_auction_state'),
+     ('authenticated get_auction_state'), ('authenticated is_admin'),
+     ('authenticated start_auction'), ('authenticated pause_auction'),
+     ('authenticated resume_auction'), ('authenticated end_auction') $$,
+  'only the expected functions can be called'
 );
 
 -- Visitor ---------------------------------------------------------------------
