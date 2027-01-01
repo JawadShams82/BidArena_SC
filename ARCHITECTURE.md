@@ -58,6 +58,7 @@ src/
     live/[auctionId]/                live room (R1-R5, R18)
     team/                            manager panel (R6-R9)
     admin/                           auction list
+    admin/auctions/new/              create an auction
     admin/auctions/[id]/setup/       settings, teams, managers, players
     admin/auctions/[id]/control/     live control (R10-R14)
     api/                             routes listed in section 6

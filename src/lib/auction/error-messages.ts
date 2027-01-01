@@ -10,6 +10,7 @@ const messages = {
   PLAYER_ALREADY_OFFERED:
     "This player has already been offered, so they cannot be removed and their base price cannot change.",
   NOT_A_MANAGER: "Choose a team manager's account.",
+  NOT_FOUND: "This no longer exists. Refresh the page.",
   NO_ROLE: "This account is not set up yet. Ask the admin for help.",
 };
 
@@ -19,4 +20,12 @@ export function errorMessage(code: string | undefined) {
   return code && Object.hasOwn(messages, code)
     ? messages[code as keyof typeof messages]
     : fallback;
+}
+
+/**
+ * For errors from the database. Our own rules refuse with a code as the message
+ * (ARCHITECTURE.md section 6); Postgres marks those with P0001.
+ */
+export function databaseErrorMessage(error: { code: string; message: string }) {
+  return errorMessage(error.code === "P0001" ? error.message : error.code);
 }
