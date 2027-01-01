@@ -1,0 +1,58 @@
+name: Deploy
+
+# The only path to production. Vercel's own deployment of main is off in vercel.json.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# One run at a time. A running deployment is never cancelled halfway.
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+  VERCEL: npx --yes vercel@69.11.1
+  PRODUCTION_URL: https://bid-arena-sc.vercel.app
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+
+      # A failed step stops the job, so the app is not deployed if the migration fails.
+      # --remote is needed: without it, the command changes a local database instead.
+      - name: Migrate production database
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.PROD_DB_PASSWORD }}
+          PROJECT_REF: ${{ secrets.PROD_PROJECT_REF }}
+        run: |
+          npx supabase link --project-ref "$PROJECT_REF"
+          npx supabase db push --remote --yes
+
+      - name: Deploy to Vercel production
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          $VERCEL pull --yes --environment=production
+          $VERCEL build --prod
+          $VERCEL deploy --prebuilt --prod
+
+      - name: Check /api/health
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-delay 5 --retry-all-errors \
+            "$PRODUCTION_URL/api/health" | tee health.json
+          grep -q '"status":"ok"' health.json

@@ -18,7 +18,14 @@ Requirement IDs refer to [PRD.md](PRD.md).
 
 Use current stable versions at setup and commit the lockfile. The package manager is npm.
 
-**Free-plan limits (R28).** Vercel Hobby is for non-commercial use. Supabase allows two free projects and pauses inactive ones, so open the production project the day before an event. Recheck both providers' limits during T03.
+**Free-plan limits (R28).** Vercel Hobby is for non-commercial use. Supabase allows two free projects and pauses inactive ones, so open the production project the day before an event.
+
+Limits rechecked on 31 December 2026, all far above what about 10 people need:
+
+| Provider | Free limits that matter here |
+|---|---|
+| Vercel Hobby | 100 deployments a day, 1 million function calls and 100 GB of transfer a month |
+| Supabase Free | 2 projects, paused after 1 week without activity; 500 MB database and 1 GB of files; 200 live connections and 2 million live messages a month |
 
 ## 2. System diagram
 
@@ -62,7 +69,7 @@ supabase/
   tests/                             pgTAP
   seed.sql                           invented data only
 e2e/                                 Playwright
-.github/workflows/                   ci.yml, deploy.yml
+.github/workflows/                   ci.yml, deploy.yml, staging.yml
 ```
 
 ## 4. Data model
@@ -212,7 +219,8 @@ flowchart LR
 - `ci.yml` runs on every PR with three jobs named exactly `lint`, `test` and `build`. These names become the required checks, so do not rename them.
 - `lint` covers ESLint and TypeScript. `test` covers Vitest, then pgTAP from T02 and Playwright from T19, against a temporary local Supabase.
 - `deploy.yml` runs on every push to `main`, one run at a time. If the migration fails, the app is not deployed.
-- Vercel's Git integration creates previews only. Its automatic deployment of `main` is turned off, so `deploy.yml` is the only path to production.
+- `staging.yml` runs on PRs that change `supabase/migrations/`. It tests the migrations on an empty database, then applies them and the sample data to staging.
+- Vercel's Git integration creates previews only. Its automatic deployment of `main` is turned off in `vercel.json`, so `deploy.yml` is the only path to production.
 
 ## 9. Deployment
 
@@ -222,7 +230,7 @@ flowchart LR
 | Preview | Vercel preview per PR | Staging project, invented data |
 | Production | Vercel production | Production project |
 
-- A PR that changes the database also applies its migrations to staging. Staging is shared, so only one such PR should be open at a time.
+- A PR that changes the database also applies its migrations to staging. Staging is shared, so only one such PR should be open at a time. Once a migration has reached staging, change it with a new migration, because an edited file is not applied again.
 - Migrations are never edited after merging. A fix is a new migration.
 - To roll back the app, promote the previous Vercel deployment. Keep migrations compatible with the previous app version so this stays safe.
 - `Assumption:` use the Mumbai region for Supabase and Vercel functions, as it is close to Bangladesh.
