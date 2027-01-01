@@ -59,7 +59,7 @@ Measured contrast: every text colour, including violet, gold, green and danger, 
 
 ## 4. Typography
 
-`Assumption:` Exo 2 for numbers and headings, Figtree for everything else. They are free fonts chosen to give a similar sporty feel; they are not the fonts in the reference. The build hosts them itself. Bid, budget and timer digits must keep a fixed width so they do not jump; T04 checks this and uses fixed-width digit boxes if a font does not support it.
+`Assumption:` Exo 2 for numbers and headings, Figtree for everything else. They are free fonts chosen to give a similar sporty feel; they are not the fonts in the reference. The build hosts them itself. Bid, budget and timer digits must keep a fixed width so they do not jump. T04 measured this: both fonts support fixed-width digits, so every type style turns them on.
 
 | Token | Mobile / desktop | Font and weight | Use |
 |---|---|---|---|
@@ -68,6 +68,8 @@ Measured contrast: every text colour, including violet, gold, green and danger, 
 | `h2` | 22 / 26 px | Exo 2, 700 | Panel titles |
 | `body` | 16 px | Figtree 400 | Text, table rows |
 | `label` | 14 px | Figtree 500 | Labels; the smallest size allowed |
+
+`Assumption:` desktop text sizes and card padding start at 768 px.
 
 Amounts use separators and the unit: `1,600 pts`.
 
