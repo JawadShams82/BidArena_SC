@@ -206,11 +206,17 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"next_bid":
+{ Args: { "lot_id": string }; Returns: number
+                           },
 "open_lot":
 { Args: { "auction_id": string,"player_id": string }; Returns: string
                            },
 "pause_auction":
 { Args: { "auction_id": string }; Returns: undefined
+                           },
+"place_bid":
+{ Args: { "amount": number,"lot_id": string }; Returns: undefined
                            },
 "resume_auction":
 { Args: { "auction_id": string }; Returns: undefined

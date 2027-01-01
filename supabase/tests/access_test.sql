@@ -69,7 +69,7 @@ select bag_eq(
      ('authenticated start_auction'), ('authenticated pause_auction'),
      ('authenticated resume_auction'), ('authenticated end_auction'),
      ('authenticated open_lot'), ('authenticated set_increment'),
-     ('authenticated close_bidding') $$,
+     ('authenticated close_bidding'), ('authenticated place_bid') $$,
   'only the expected functions can be called'
 );
 

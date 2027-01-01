@@ -158,7 +158,7 @@ If the auction is paused, the 15 seconds are stored and start on Resume. Undo is
 
 | Function | Caller | Purpose |
 |---|---|---|
-| `get_auction_state(auction_id)` | Anyone | Full state for a non-draft auction: open lot, its bids, teams, budgets, max bids, squads, `server_now`. A draft gives `null` |
+| `get_auction_state(auction_id)` | Anyone | Full state for a non-draft auction: open lot, its bids and next bid, teams, budgets, max bids, squads, `server_now`. A draft gives `null` |
 | `place_bid(lot_id, amount)` | Manager | Accepts only the exact next bid, so a stale screen cannot overbid |
 | `start_auction`, `pause_auction`, `resume_auction`, `end_auction` | Admin | R10 |
 | `open_lot(auction_id, player_id)` | Admin | R11 |
@@ -174,7 +174,9 @@ Error codes: `FORBIDDEN`, `NOT_LIVE`, `BIDDING_CLOSED`, `OUTBID`, `ALREADY_HIGHE
 
 `end_auction` works while live or paused, and answers `LOT_ALREADY_OPEN` while a lot is open or awaiting a decision.
 
-Admin functions begin with `lock_auction_as_admin`, which checks the role and locks the auction row. The budget rule is written once, in `team_budgets`.
+Admin functions begin with `lock_auction_as_admin`, which checks the role and locks the auction row. The budget rule is written once, in `team_budgets`, and the next bid in `next_bid`. Screens show these values and never calculate them.
+
+`place_bid` locks the manager's team row and then the auction row, and reads the time only after that. Of two bids sent together, the second is checked against the first one's result.
 
 Setup screens can also receive `SETUP_LOCKED`, `BASE_PRICE_TOO_LOW`, `PLAYER_ALREADY_OFFERED` and `NOT_A_MANAGER` when a direct edit is refused. The code is the error's message.
 
