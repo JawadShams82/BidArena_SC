@@ -2,15 +2,21 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
-import { FormField } from "@/components/ui/form-field";
-import { addTeam, removeTeam, renameTeam } from "../../actions";
+import { FormField, SelectField } from "@/components/ui/form-field";
+import { addTeam, removeTeam, updateTeam } from "../../actions";
 import { FormResult } from "../../settings-form";
+import type { Manager } from "./managers";
 
-type Team = { id: string; name: string };
+type Team = { id: string; name: string; manager_id: string | null };
 
-type TeamsProps = { auctionId: string; teams: Team[]; started: boolean };
+type TeamsProps = {
+  auctionId: string;
+  teams: Team[];
+  managers: Manager[];
+  started: boolean;
+};
 
-export function Teams({ auctionId, teams, started }: TeamsProps) {
+export function Teams({ auctionId, teams, managers, started }: TeamsProps) {
   return (
     <div className="flex flex-col gap-4">
       {started ? (
@@ -20,7 +26,7 @@ export function Teams({ auctionId, teams, started }: TeamsProps) {
       ) : (
         teams.length < 2 && (
           <p className="type-label text-text-muted">
-            An auction needs at least two teams.
+            An auction needs at least two teams, each with a manager.
           </p>
         )
       )}
@@ -30,7 +36,7 @@ export function Teams({ auctionId, teams, started }: TeamsProps) {
         <ul className="flex flex-col gap-4">
           {teams.map((team) => (
             <li key={team.id}>
-              <TeamRow auctionId={auctionId} team={team} started={started} />
+              <TeamRow {...{ auctionId, team, managers, started }} />
             </li>
           ))}
         </ul>
@@ -43,15 +49,12 @@ export function Teams({ auctionId, teams, started }: TeamsProps) {
 function TeamRow({
   auctionId,
   team,
+  managers,
   started,
-}: {
-  auctionId: string;
-  team: Team;
-  started: boolean;
-}) {
-  const [rename, submitName, renaming] = useActionState(
-    renameTeam.bind(null, auctionId, team.id),
-    { name: team.name },
+}: Omit<TeamsProps, "teams"> & { team: Team }) {
+  const [update, submitUpdate, saving] = useActionState(
+    updateTeam.bind(null, auctionId, team.id),
+    { name: team.name, managerId: team.manager_id ?? "" },
   );
   const [removal, submitRemoval, removing] = useActionState(
     removeTeam.bind(null, auctionId, team.id),
@@ -61,7 +64,7 @@ function TeamRow({
   return (
     <div className="flex flex-col gap-2 rounded-control border border-border p-3">
       <form
-        action={submitName}
+        action={submitUpdate}
         noValidate
         className="flex flex-wrap items-end gap-3"
       >
@@ -69,17 +72,32 @@ function TeamRow({
           label="Team name"
           name="name"
           autoComplete="off"
-          defaultValue={rename.name}
+          defaultValue={update.name}
           required
           className="min-w-50 flex-1"
         />
+        {/* The key makes the list show the kept choice after saving. */}
+        <SelectField
+          key={update.managerId}
+          label="Manager"
+          name="managerId"
+          defaultValue={update.managerId}
+          className="min-w-50 flex-1"
+        >
+          <option value="">No manager yet</option>
+          {managers.map((manager) => (
+            <option key={manager.id} value={manager.id}>
+              {manager.display_name}
+            </option>
+          ))}
+        </SelectField>
         <Button
           type="submit"
-          pending={renaming}
+          pending={saving}
           pendingLabel="Saving…"
-          aria-label={renaming ? undefined : `Rename ${team.name}`}
+          aria-label={saving ? undefined : `Save ${team.name}`}
         >
-          Rename
+          Save
         </Button>
         {!started && (
           <Button
@@ -94,9 +112,9 @@ function TeamRow({
         )}
       </form>
       <FormResult
-        error={rename.error ?? removal.error}
-        saved={rename.saved}
-        pending={renaming || removing}
+        error={update.error ?? removal.error}
+        saved={update.saved}
+        pending={saving || removing}
       />
     </div>
   );

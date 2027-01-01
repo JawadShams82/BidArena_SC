@@ -45,6 +45,6 @@ Use a different password for each. Never put a password in chat, an issue, a PR 
 2. Log in. You should see **Auctions**.
 3. Click **Log out**. You should be back at the login page.
 
-## A test manager, for staging only
+## Managers
 
-To see what a manager sees before T08 adds the account form, repeat steps 1 and 2 on **staging** with an invented address such as `manager@example.com`, and use `'Test Manager', 'manager'` in place of `'Admin', 'admin'`.
+Do not create managers this way. Log in as the admin, open an auction's **Setup** page and use **Managers**.
