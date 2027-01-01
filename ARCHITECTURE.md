@@ -240,7 +240,7 @@ flowchart LR
 ```
 
 - `ci.yml` runs on every PR with three jobs named exactly `lint`, `test` and `build`. These names become the required checks, so do not rename them.
-- `lint` covers ESLint and TypeScript. `test` covers Vitest, then pgTAP from T02 and Playwright from T19, against a temporary local Supabase.
+- `lint` covers ESLint and TypeScript. `test` covers Vitest, then pgTAP and Playwright against a temporary local Supabase. The Playwright test reads that database's address from the Supabase CLI and refuses any other.
 - `deploy.yml` runs on every push to `main`, one run at a time. If the migration fails, the app is not deployed.
 - `staging.yml` runs on PRs that change `supabase/migrations/`. It tests the migrations on an empty database, then applies them and the sample data to staging.
 - Vercel's Git integration creates previews only. Its automatic deployment of `main` is turned off in `vercel.json`, so `deploy.yml` is the only path to production.

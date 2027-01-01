@@ -29,7 +29,7 @@ jobs:
 
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -38,9 +38,12 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      # A new, empty database: applies every migration, then seed.sql.
-      - run: npx supabase db start
+      # A new, empty database: applies every migration, then seed.sql. Login and live
+      # updates start too, for the browser test. The parts left out are not used.
+      - run: npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,mailpit,postgres-meta
       - run: npm run test:db
+      # Builds the app, then runs an auction in the Chrome that this machine has.
+      - run: npm run test:e2e
 
   build:
     runs-on: ubuntu-latest
