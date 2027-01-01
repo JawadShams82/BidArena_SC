@@ -35,7 +35,19 @@ jobs:
           url="$(val NEXT_PUBLIC_SUPABASE_URL)"; pub="$(val NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)"; sec="$(val SUPABASE_SECRET_KEY)"
           [ "$url" = "https://$REF.supabase.co" ] && echo "RESULT $TARGET URL is the right project" || echo "RESULT $TARGET URL does NOT match the expected project"
           [[ "$pub" == sb_publishable_* ]] && echo "RESULT $TARGET publishable key has the right start" || echo "RESULT $TARGET publishable key start is not confirmed"
-          [[ "$sec" == sb_secret_* ]] && echo "RESULT $TARGET secret key has the right start" || echo "RESULT $TARGET secret key start is not confirmed"
+          case "$sec" in
+            sb_secret_*) k="secret key, correct kind";;
+            sb_publishable_*) k="publishable key, WRONG kind";;
+            eyJ*) k="older JWT style key";;
+            http*) k="web address, WRONG kind";;
+            sbp_*) k="access token, WRONG kind";;
+            \[*\]|\<*\>|\**) k="placeholder, Vercel is hiding the real value";;
+            *) k="not recognised, length ${#sec}";;
+          esac
+          echo "RESULT $TARGET secret key looks like: $k"
+          echo "RESULT $TARGET listed as: $(grep -w SUPABASE_SECRET_KEY list.txt | grep -oiE 'sensitive|encrypted|plain[a-z]*|hidden' | sort -u | tr '\n' ' ')"
+          code="$(curl -s -m 15 -o /dev/null -w '%{http_code}' -H "apikey: $sec" "https://$REF.supabase.co/rest/v1/" || true)"
+          echo "RESULT $TARGET secret key accepted by expected project: HTTP $code"
           code="$(curl -s -m 15 -o s.json -w '%{http_code}' -H "apikey: $pub" "https://$REF.supabase.co/auth/v1/settings" || true)"
           echo "RESULT $TARGET publishable key accepted by expected project: HTTP $code"
           echo "RESULT $TARGET public sign-up disabled: $(jq -r .disable_signup s.json 2>/dev/null || echo unknown)"
