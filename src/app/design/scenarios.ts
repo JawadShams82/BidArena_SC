@@ -1,7 +1,7 @@
 import type { AuctionState, TeamState } from "@/lib/auction/state";
 
-// The live room in every state, with invented people. Used by the review page and
-// by the tests.
+// The auction screens in every state, with invented people. Used by the review
+// pages and by the tests.
 
 const now = Date.parse("2027-01-16T10:00:00Z");
 const inSeconds = (seconds: number) => new Date(now + seconds * 1000).toISOString();
@@ -66,6 +66,7 @@ const running: AuctionState = {
       ["Sample Midfielder", 700],
     ]),
   ],
+  my_team: null,
   last_action: null,
 };
 
@@ -104,3 +105,32 @@ export const scenarios = {
 } satisfies Record<string, AuctionState>;
 
 export type Scenario = keyof typeof scenarios;
+
+/** The same auction, seen by the manager of one team. */
+const seenBy = (id: string, state: AuctionState = running): AuctionState => ({
+  ...state,
+  my_team: {
+    id,
+    earlier_bids: [
+      { ...bid(id, 1100, 190), player: "Sample Winger" },
+      { ...bid(id, 2300, 320), player: "Sample Keeper" },
+    ],
+  },
+});
+
+export const managerScenarios = {
+  "Can bid": seenBy("b"),
+  "First bid": seenBy("b", scenarios["No bids yet"]),
+  "Highest bidder": seenBy("a"),
+  "Squad full": seenBy("c"),
+  "Above the maximum": seenBy("b", { ...running, lot: { ...lot, next_bid: 9600 } }),
+  "Last 5 seconds": seenBy("b", scenarios["Last 5 seconds"]),
+  "Bidding closed": seenBy("b", scenarios["Bidding closed"]),
+  "Paused": seenBy("b", scenarios["Paused"]),
+  "Sold": seenBy("a", scenarios["Sold"]),
+  "Waiting for the first player": seenBy("b", scenarios["Waiting for the first player"]),
+  "Ended": seenBy("b", scenarios["Ended"]),
+  "No team": running,
+} satisfies Record<string, AuctionState>;
+
+export type ManagerScenario = keyof typeof managerScenarios;

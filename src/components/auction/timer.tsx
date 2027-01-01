@@ -17,7 +17,10 @@ export function Timer({ state, lot, clock }: TimerProps) {
 
   return (
     <div>
-      <div role="timer" className={urgent ? "text-danger" : ""}>
+      <div
+        role="timer"
+        className={`flex items-center justify-between gap-3 md:block ${urgent ? "text-danger" : ""}`}
+      >
         {paused ? (
           <>
             <p className="type-label text-text-muted">

@@ -62,7 +62,7 @@ src/
     admin/auctions/[id]/setup/       settings, teams, managers, players
     admin/auctions/[id]/control/     live control (R10-R14)
     api/                             routes listed in section 6
-    design/                          every base component and live room state, for review; not on the live site
+    design/                          every base component and auction screen state, for review; not on the live site
   components/ui/                     base components from DESIGN.md
   components/auction/                player card, timer, bid panel, team list
   lib/auction/                       state hook, clock, error messages
@@ -160,7 +160,7 @@ If the auction is paused, the 15 seconds are stored and start on Resume. Undo is
 
 | Function | Caller | Purpose |
 |---|---|---|
-| `get_auction_state(auction_id)` | Anyone | Full state for a non-draft auction: open lot, its bids and next bid, the last action for Undo, teams, budgets, max bids, squads, `server_now`. A draft gives `null` |
+| `get_auction_state(auction_id)` | Anyone | Full state for a non-draft auction: open lot, its bids and next bid, the last action for Undo, teams, budgets, max bids, squads, `server_now`. For a manager also their own team and its bids on earlier players. A draft gives `null` |
 | `place_bid(lot_id, amount)` | Manager | Accepts only the exact next bid, so a stale screen cannot overbid |
 | `start_auction`, `pause_auction`, `resume_auction`, `end_auction` | Admin | R10 |
 | `open_lot(auction_id, player_id)` | Admin | R11 |

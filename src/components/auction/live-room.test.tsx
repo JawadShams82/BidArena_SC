@@ -5,7 +5,7 @@ import {
   scenarios,
   stoppedClock,
   type Scenario,
-} from "@/app/design/live-room/scenarios";
+} from "@/app/design/scenarios";
 import type { Connection } from "@/lib/auction/follow-auction";
 import type { AuctionState } from "@/lib/auction/state";
 import { LiveRoomView } from "./live-room";

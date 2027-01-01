@@ -35,6 +35,12 @@ export default function DesignPage() {
       <Link href="/design/live-room" className="self-start text-violet underline">
         Live room in every state
       </Link>
+      <Link
+        href="/design/manager-room"
+        className="self-start text-violet underline"
+      >
+        Manager screen in every state
+      </Link>
 
       <Card title="Buttons">
         <div className="flex flex-wrap items-start gap-4">
