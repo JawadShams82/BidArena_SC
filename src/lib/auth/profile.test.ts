@@ -23,6 +23,7 @@ vi.mock("@/lib/supabase/server", () => ({
     from: () => ({
       select: () => ({
         order: async () => ({ data: [], error: null }),
+        in: () => ({ maybeSingle: async () => ({ data: null, error: null }) }),
         eq: (...filter: unknown[]) => {
           session.askedFor = filter;
           return {

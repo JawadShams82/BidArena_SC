@@ -5,6 +5,9 @@ import type { Tables } from "@/lib/supabase/database.types";
 
 export type Bid = Pick<Tables<"bids">, "id" | "team_id" | "amount" | "created_at">;
 
+/** A bid on a player whose bidding is over. */
+export type EarlierBid = Bid & { player: string };
+
 export type Lot = Pick<Tables<"lots">, "id" | "ends_at" | "remaining_ms"> & {
   next_bid: number;
   player: Pick<
@@ -28,6 +31,8 @@ export type AuctionState = {
   /** The player on offer, or waiting for a decision. */
   lot: Lot | null;
   teams: TeamState[];
+  /** The logged-in manager's team. Null for everyone else. */
+  my_team: { id: string; earlier_bids: EarlierBid[] } | null;
   /** What Undo would reverse. */
   last_action: {
     id: number;
