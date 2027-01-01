@@ -4,6 +4,12 @@ const messages = {
   validation_failed: "Enter your email and password.",
   over_request_rate_limit: "Too many tries. Wait a few minutes and try again.",
   user_banned: "This account is turned off. Ask the admin for help.",
+  SETUP_LOCKED: "This cannot change after the auction starts.",
+  BASE_PRICE_TOO_LOW:
+    "A player's base price cannot be below the auction's lowest base price.",
+  PLAYER_ALREADY_OFFERED:
+    "This player has already been offered, so they cannot be removed and their base price cannot change.",
+  NOT_A_MANAGER: "Choose a team manager's account.",
   NO_ROLE: "This account is not set up yet. Ask the admin for help.",
 };
 

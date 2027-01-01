@@ -1,6 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+-- Who may read and write is tested in access_test.sql.
+select plan(8);
 
 select has_table('public', 'auctions', 'auctions table exists');
 
@@ -41,22 +42,6 @@ select throws_ok(
 select ok(
   (select relrowsecurity from pg_class where oid = 'public.auctions'::regclass),
   'row level security is on'
-);
-
-set local role anon;
-select throws_ok(
-  'select * from public.auctions', '42501', null, 'a visitor cannot read auctions yet'
-);
-select throws_ok(
-  'delete from public.auctions', '42501', null, 'a visitor cannot delete auctions'
-);
-
-set local role authenticated;
-select throws_ok(
-  'select * from public.auctions', '42501', null, 'a logged-in user cannot read auctions yet'
-);
-select throws_ok(
-  'delete from public.auctions', '42501', null, 'a logged-in user cannot delete auctions'
 );
 
 reset role;
