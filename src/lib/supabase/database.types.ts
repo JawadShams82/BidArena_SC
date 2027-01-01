@@ -178,6 +178,9 @@ isOneToOne: false
             "close_bidding":
 { Args: { "lot_id": string }; Returns: undefined
                            },
+"decide_lot":
+{ Args: { "action": Database["public"]['Enums']["action_type"],"lot_id": string,"result": Database["public"]['Enums']["lot_status"] }; Returns: undefined
+                           },
 "end_auction":
 { Args: { "auction_id": string }; Returns: undefined
                            },
@@ -206,6 +209,12 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"mark_sold":
+{ Args: { "lot_id": string }; Returns: undefined
+                           },
+"mark_unsold":
+{ Args: { "lot_id": string }; Returns: undefined
+                           },
 "next_bid":
 { Args: { "lot_id": string }; Returns: number
                            },

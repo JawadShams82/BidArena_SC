@@ -168,7 +168,7 @@ If the auction is paused, the 15 seconds are stored and start on Resume. Undo is
 
 The team in `place_bid` comes from the logged-in user, never from the request. Except for `undo_last_action`, lot actions and `place_bid` require status `live`. `Assumption:` `set_increment` also works while paused.
 
-Error codes: `FORBIDDEN`, `NOT_LIVE`, `BIDDING_CLOSED`, `OUTBID`, `ALREADY_HIGHEST`, `OVER_MAX_BID`, `SQUAD_FULL`, `LOT_ALREADY_OPEN`, `PLAYER_UNAVAILABLE`, `DECISION_NOT_READY`, `NO_BIDS`, `NOTHING_TO_UNDO`, `AUCTION_ALREADY_ACTIVE`, `SETUP_INVALID`, `ALREADY_STARTED`, `NOT_PAUSED`, `NOT_FOUND`, `INCREMENT_INVALID`.
+Error codes: `FORBIDDEN`, `NOT_LIVE`, `BIDDING_CLOSED`, `OUTBID`, `ALREADY_HIGHEST`, `OVER_MAX_BID`, `SQUAD_FULL`, `LOT_ALREADY_OPEN`, `PLAYER_UNAVAILABLE`, `DECISION_NOT_READY`, `NO_BIDS`, `NOTHING_TO_UNDO`, `AUCTION_ALREADY_ACTIVE`, `SETUP_INVALID`, `ALREADY_STARTED`, `NOT_PAUSED`, `NOT_FOUND`, `INCREMENT_INVALID`, `ALREADY_DECIDED`.
 
 `SETUP_INVALID` lists every problem in the error's details, as JSON: `TOO_FEW_TEAMS`, `TEAMS_WITHOUT_MANAGER` (with the team names), `TOO_FEW_PLAYERS` and `BUDGET_TOO_LOW` (with the numbers `needed` and `found`).
 
