@@ -1,5 +1,10 @@
 // Each status has its own words and its own shape, so colour is never the only sign.
 const statuses = {
+  draft: {
+    label: "Draft",
+    look: "border-dashed border-border-control bg-transparent text-text-muted",
+    icon: <path d="M6 1a5 5 0 1 0 0 10A5 5 0 0 0 6 1zm0 2a3 3 0 1 1 0 6 3 3 0 0 1 0-6z" />,
+  },
   live: {
     label: "Live",
     look: "border-green bg-green text-on-accent",

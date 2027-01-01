@@ -99,10 +99,10 @@ With reduced motion enabled, all of these become instant changes.
 | Team row | Name, budget left, max bid, squad count; leading, full squad |
 | Bid history | Team, amount, time; newest first |
 | Squad list | Player and price; empty message |
-| Status pill | Live, Paused, Ended, Reconnecting; always with text |
+| Status pill | Draft, Live, Paused, Ended, Reconnecting; always with text |
 | Admin action bar | Unsold, Sold; Close bidding shown apart; Undo naming its target |
 | Confirm dialog | Used for End, and for Unsold when a bid exists |
-| Form field | Label, input, help text, error |
+| Form field | Label, input or list of choices, help text, error |
 
 ## 7. Screen layouts and responsive rules
 

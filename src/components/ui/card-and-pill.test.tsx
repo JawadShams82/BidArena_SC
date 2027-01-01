@@ -7,6 +7,7 @@ import { StatusPill } from "./status-pill";
 afterEach(cleanup);
 
 test.each([
+  ["draft", "Draft"],
   ["live", "Live"],
   ["paused", "Paused"],
   ["ended", "Ended"],

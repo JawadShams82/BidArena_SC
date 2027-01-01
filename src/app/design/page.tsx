@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { FormField } from "@/components/ui/form-field";
+import { FormField, SelectField } from "@/components/ui/form-field";
 import { StatusPill } from "@/components/ui/status-pill";
 import { DialogDemo } from "./dialog-demo";
 
@@ -78,11 +78,16 @@ export default function DesignPage() {
             defaultValue="Cricket"
             disabledReason="Cannot change after the auction starts"
           />
+          <SelectField label="Sport" defaultValue="football">
+            <option value="football">Football</option>
+            <option value="cricket">Cricket</option>
+          </SelectField>
         </div>
       </Card>
 
       <Card title="Status pills">
         <div className="flex flex-wrap gap-3">
+          <StatusPill status="draft" />
           <StatusPill status="live" />
           <StatusPill status="paused" />
           <StatusPill status="ended" />
