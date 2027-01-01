@@ -242,7 +242,7 @@ select ok(
 );
 select is(
   (select (state -> 'lot') #- '{ends_at}' #- '{bids}' #- '{player,id}' from seen),
-  '{"id": "d0000000-0000-4000-8000-000000000007", "remaining_ms": null, "player":
+  '{"id": "d0000000-0000-4000-8000-000000000007", "remaining_ms": null, "next_bid": 700, "player":
     {"name": "Player 7", "department": "Physics", "photo_path": null, "base_price": 500}}'::jsonb,
   'the state shows the player on offer'
 );
