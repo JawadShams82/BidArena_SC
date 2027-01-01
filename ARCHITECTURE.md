@@ -51,6 +51,7 @@ flowchart LR
 
 ```text
 src/
+  proxy.ts                           renews logins on login, admin and team pages
   app/
     page.tsx                         current auction, or "No live auction"
     login/
@@ -64,6 +65,7 @@ src/
   components/ui/                     base components from DESIGN.md
   components/auction/                player card, timer, bid panel, team list
   lib/auction/                       state hook, clock, error messages
+  lib/auth/                          role check for every protected page, login and logout
   lib/supabase/                      browser, server and admin clients
 supabase/
   migrations/
@@ -190,7 +192,9 @@ The two admin routes verify the caller's admin role before using the secret key.
 - Anonymous visitors and managers can read non-draft rows of `auctions` only; all other auction data comes through `get_auction_state`. Users can read their own profile.
 - Admins can edit setup tables. Nobody can write `lots`, `bids` or `actions`, or change an auction's status, except through the functions.
 - After Start, the database rejects changes to budget, squad sizes and lowest base price.
-- Public sign-up is disabled in Supabase. The first admin is created by hand in the Supabase dashboard.
+- Public sign-up is disabled in Supabase. The first admin is created by hand in the Supabase dashboard, following [FIRST_ADMIN.md](FIRST_ADMIN.md).
+- A login without a `profiles` row has no role and can open nothing.
+- Every admin and manager page and action first calls `requireRole` in `src/lib/auth/profile.ts`, which reads the role from the database. Hiding a link is never the protection.
 - Player photos: publicly readable bucket, admin-only upload, JPEG/PNG/WebP, 2 MB maximum.
 
 | Variable | Where |
