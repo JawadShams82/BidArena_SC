@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(20);
+select plan(22);
 
 -- Invented accounts. The password column stays empty, so nobody can log in with them.
 insert into auth.users (id, email) values
@@ -74,9 +74,9 @@ select throws_ok(
 -- Admin
 set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-000000000001", "role": "authenticated"}';
 select results_eq(
-  'select display_name, role::text from public.profiles',
-  $$ values ('Test Admin', 'admin') $$,
-  'an admin reads their own profile'
+  'select display_name, role::text from public.profiles order by display_name',
+  $$ values ('Test Admin', 'admin'), ('Test Manager', 'manager') $$,
+  'an admin reads every profile'
 );
 select throws_ok(
   $$ update public.profiles set role = 'manager' where id = auth.uid() $$,
@@ -96,6 +96,17 @@ select throws_ok(
 set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-000000000003", "role": "authenticated", "user_metadata": {"role": "admin"}}';
 select is_empty(
   'select * from public.profiles', 'a role in user details gives no access'
+);
+
+set local role service_role;
+select lives_ok(
+  $$ insert into public.profiles values
+     ('00000000-0000-4000-8000-000000000003', 'New Manager', 'manager') $$,
+  'the server can create a profile'
+);
+select throws_ok(
+  $$ update public.profiles set role = 'admin' $$,
+  '42501', null, 'the server cannot change a role'
 );
 
 reset role;

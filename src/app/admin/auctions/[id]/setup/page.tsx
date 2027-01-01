@@ -7,6 +7,7 @@ import { requireRole } from "@/lib/auth/profile";
 import { createClient } from "@/lib/supabase/server";
 import { renameAuction, updateSettings } from "../../actions";
 import { SettingsForm } from "../../settings-form";
+import { Managers } from "./managers";
 import { Teams } from "./teams";
 
 export const metadata: Metadata = { title: "Setup | BidArena_SC" };
@@ -17,7 +18,7 @@ export default async function SetupPage(props: PageProps<"/admin/auctions/[id]/s
   const supabase = await createClient();
   const { data: auction, error } = await supabase
     .from("auctions")
-    .select("*, teams (id, name)")
+    .select("*, teams (id, name, manager_id)")
     .eq("id", id)
     .order("name", { referencedTable: "teams" })
     .maybeSingle();
@@ -25,6 +26,14 @@ export default async function SetupPage(props: PageProps<"/admin/auctions/[id]/s
   if (error && error.code !== "22P02")
     throw new Error(`Could not read the auction: ${error.message}`);
   if (!auction) notFound();
+
+  const { data: managers, error: managersError } = await supabase
+    .from("profiles")
+    .select("id, display_name")
+    .eq("role", "manager")
+    .order("display_name");
+  if (managersError)
+    throw new Error(`Could not read the managers: ${managersError.message}`);
 
   const started = auction.status !== "draft";
 
@@ -60,7 +69,15 @@ export default async function SetupPage(props: PageProps<"/admin/auctions/[id]/s
           />
         </Card>
         <Card title="Teams">
-          <Teams auctionId={auction.id} teams={auction.teams} started={started} />
+          <Teams
+            auctionId={auction.id}
+            teams={auction.teams}
+            managers={managers}
+            started={started}
+          />
+        </Card>
+        <Card title="Managers">
+          <Managers managers={managers} />
         </Card>
       </main>
     </>

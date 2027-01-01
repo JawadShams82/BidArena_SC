@@ -31,5 +31,5 @@ export async function proxy(request: NextRequest) {
 
 // Spectator pages need no login, so they skip this.
 export const config = {
-  matcher: ["/login", "/admin/:path*", "/team/:path*"],
+  matcher: ["/login", "/admin/:path*", "/team/:path*", "/api/admin/:path*"],
 };

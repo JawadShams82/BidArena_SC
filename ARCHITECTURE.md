@@ -51,7 +51,7 @@ flowchart LR
 
 ```text
 src/
-  proxy.ts                           renews logins on login, admin and team pages
+  proxy.ts                           renews logins on login, admin and team pages, and admin routes
   app/
     page.tsx                         current auction, or "No live auction"
     login/
@@ -180,7 +180,7 @@ Setup screens can also receive `SETUP_LOCKED`, `BASE_PRICE_TOO_LOW`, `PLAYER_ALR
 | `POST /api/admin/managers/[id]/password` | Reset a manager's password (R19) |
 | `GET /api/health` | Deployment check |
 
-The two admin routes verify the caller's admin role before using the secret key. Setup screens read and write auctions, teams and players directly through Supabase under the access rules below.
+The two admin routes verify the caller's admin role before using the secret key. They answer `{ errors }` with a code for each field, or under `form`. Only these routes use the secret key, and a reset works only on manager accounts. Setup screens read and write auctions, teams and players directly through Supabase under the access rules below.
 
 ### Live update flow (R4)
 
@@ -192,13 +192,14 @@ The two admin routes verify the caller's admin role before using the secret key.
 ## 7. Security
 
 - Row Level Security is on for every table.
-- Anonymous visitors and managers can read non-draft rows of `auctions` only; all other auction data comes through `get_auction_state`. Users can read their own profile.
+- Anonymous visitors and managers can read non-draft rows of `auctions` only; all other auction data comes through `get_auction_state`. Users can read their own profile, and admins can read every profile.
 - Admins can edit setup tables. Nobody can write `lots`, `bids` or `actions`, or change an auction's status, except through the functions.
 - After Start, the database rejects changes to sport, budget, squad sizes and lowest base price, and the increment changes only through `set_increment`.
 - `Assumption:` teams can be added or removed only before Start, because Start checks the setup against the number of teams. Renaming a team or changing its manager stays possible.
 - `Assumption:` only a draft auction can be deleted. An account that manages a team cannot be deleted.
 - Public sign-up is disabled in Supabase. The first admin is created by hand in the Supabase dashboard, following [FIRST_ADMIN.md](FIRST_ADMIN.md).
 - A login without a `profiles` row has no role and can open nothing.
+- `Assumption:` passwords set by the admin have 8 to 72 characters. A manager account works in every auction, and is linked to a team in each one.
 - Every admin and manager page and action first calls `requireRole` in `src/lib/auth/profile.ts`, which reads the role from the database. Hiding a link is never the protection.
 - Player photos: publicly readable bucket, admin-only upload, JPEG/PNG/WebP, 2 MB maximum.
 

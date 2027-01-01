@@ -65,7 +65,8 @@ test("a manager cannot run any admin action", async () => {
     updateSettings: () => actions.updateSettings("a", state, form(settings)),
     renameAuction: () => actions.renameAuction("a", state, form(settings)),
     addTeam: () => actions.addTeam("a", team, form({ name: "X" })),
-    renameTeam: () => actions.renameTeam("a", "t", team, form({ name: "X" })),
+    updateTeam: () =>
+      actions.updateTeam("a", "t", { ...team, managerId: "" }, form({ name: "X" })),
     removeTeam: () => actions.removeTeam("a", "t"),
   };
   expect(Object.keys(attempts).sort()).toEqual(Object.keys(actions).sort());
@@ -120,9 +121,33 @@ test("a refusal from the database is explained", async () => {
   expect(state.error).toBe("This cannot change after the auction starts.");
 });
 
+const save = (values: Record<string, string>) =>
+  actions.updateTeam("a", "t", { name: "", managerId: "" }, form(values));
+
+test.each([
+  ["m1", "m1"],
+  ["", null],
+])("choosing manager %j saves %j", async (managerId, manager_id) => {
+  calls.result = { data: [{ id: "t" }] };
+  expect(await save({ name: "Team A", managerId })).toMatchObject({
+    saved: true,
+    managerId,
+  });
+  expect(calls.writes).toEqual([["update", { name: "Team A", manager_id }]]);
+});
+
+test("a manager who already has a team is refused, and the choice is kept", async () => {
+  calls.result = { error: { code: "23505", message: "teams_one_per_manager" } };
+  expect(await save({ name: "Team A", managerId: "m1" })).toEqual({
+    name: "Team A",
+    managerId: "m1",
+    error: "This manager already has a team in this auction.",
+  });
+});
+
 test("saving something that was deleted says so", async () => {
   calls.result = { data: [] };
-  const state = await actions.renameTeam("a", "t", { name: "" }, form({ name: "X" }));
+  const state = await save({ name: "X" });
   expect(state.error).toMatch(/no longer exists/);
 });
 

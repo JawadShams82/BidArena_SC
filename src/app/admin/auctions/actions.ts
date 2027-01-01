@@ -23,6 +23,7 @@ export type SettingsState = {
 };
 
 export type TeamState = { name: string; error?: string; saved?: boolean };
+export type TeamRowState = TeamState & { managerId: string };
 
 const setupPath = (auctionId: string) =>
   `/admin/auctions/${auctionId}/setup` as const;
@@ -112,27 +113,32 @@ export async function addTeam(
   return { name: "", saved: true };
 }
 
-export async function renameTeam(
+export async function updateTeam(
   auctionId: string,
   teamId: string,
-  _previous: TeamState,
+  _previous: TeamRowState,
   form: FormData,
-): Promise<TeamState> {
+): Promise<TeamRowState> {
   await requireRole("admin");
   const name = String(form.get("name") ?? "").trim();
-  if (!name) return { name, error: "Enter a team name." };
+  const managerId = String(form.get("managerId") ?? "");
+  const input = { name, managerId };
+  if (!name) return { ...input, error: "Enter a team name." };
 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("teams")
-    .update({ name })
+    .update({ name, manager_id: managerId || null })
     .eq("id", teamId)
     .select("id");
-  if (error) return { name, error: databaseErrorMessage(error) };
-  if (data.length === 0) return { name, error: errorMessage("NOT_FOUND") };
+  // 23505: the only value a team cannot share is its manager.
+  if (error?.code === "23505")
+    return { ...input, error: errorMessage("MANAGER_HAS_TEAM") };
+  if (error) return { ...input, error: databaseErrorMessage(error) };
+  if (data.length === 0) return { ...input, error: errorMessage("NOT_FOUND") };
 
   revalidatePath(setupPath(auctionId));
-  return { name, saved: true };
+  return { ...input, saved: true };
 }
 
 export async function removeTeam(
