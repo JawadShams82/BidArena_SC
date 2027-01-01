@@ -125,7 +125,7 @@ Bidding and Decision are both stored as `open`. The lot is in Decision when data
 
 - `ends_at` is set by the database: 30 seconds after `open_lot`. A bid with less than 15 seconds left sets it to 15 seconds from now.
 - Pause stores the time left in `remaining_ms` and clears `ends_at`. Resume reverses this. A lot already in Decision keeps 0 ms.
-- Each state response includes `server_now`. The browser uses it to correct its own clock when drawing the countdown.
+- Each state response includes `server_now`. The browser uses it instead of its own date and time when drawing the countdown.
 
 ### Budget rule
 
@@ -198,6 +198,8 @@ The two admin routes verify the caller's admin role before using the secret key.
 2. Browsers subscribe to that auction row.
 3. On a change, reconnect or tab focus, the browser calls `get_auction_state` and replaces its state.
 4. If Realtime is disconnected, it polls every 5 seconds until it returns.
+
+`auctions` is the only table Realtime announces. Every auction screen uses `useAuctionState` in `src/lib/auction/`, which follows these steps and reports whether the screen is connected. A lost connection is noticed within about 10 seconds, or at once if the device itself goes offline.
 
 ## 7. Security
 
