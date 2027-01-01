@@ -1,0 +1,68 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { AppHeader } from "@/components/app-header";
+import { Card } from "@/components/ui/card";
+import { StatusPill } from "@/components/ui/status-pill";
+import { requireRole } from "@/lib/auth/profile";
+import { createClient } from "@/lib/supabase/server";
+import { renameAuction, updateSettings } from "../../actions";
+import { SettingsForm } from "../../settings-form";
+import { Teams } from "./teams";
+
+export const metadata: Metadata = { title: "Setup | BidArena_SC" };
+
+export default async function SetupPage(props: PageProps<"/admin/auctions/[id]/setup">) {
+  const profile = await requireRole("admin");
+  const { id } = await props.params;
+  const supabase = await createClient();
+  const { data: auction, error } = await supabase
+    .from("auctions")
+    .select("*, teams (id, name)")
+    .eq("id", id)
+    .order("name", { referencedTable: "teams" })
+    .maybeSingle();
+  // 22P02: the address does not hold a real id.
+  if (error && error.code !== "22P02")
+    throw new Error(`Could not read the auction: ${error.message}`);
+  if (!auction) notFound();
+
+  const started = auction.status !== "draft";
+
+  return (
+    <>
+      <AppHeader
+        name={profile.display_name}
+        role={profile.role}
+        setupAuctionId={auction.id}
+      />
+      <main className="mx-auto flex max-w-240 flex-col gap-6 p-4 md:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h1 className="type-h1 min-w-0 wrap-anywhere">{auction.name}</h1>
+          <StatusPill status={auction.status} />
+        </div>
+        <Card title="Settings">
+          <SettingsForm
+            action={(started ? renameAuction : updateSettings).bind(
+              null,
+              auction.id,
+            )}
+            initial={{
+              name: auction.name,
+              sport: auction.sport,
+              budget: String(auction.budget),
+              min_squad: String(auction.min_squad),
+              max_squad: String(auction.max_squad),
+              min_base_price: String(auction.min_base_price),
+              increment: String(auction.increment),
+            }}
+            submitLabel={started ? "Save name" : "Save settings"}
+            started={started}
+          />
+        </Card>
+        <Card title="Teams">
+          <Teams auctionId={auction.id} teams={auction.teams} started={started} />
+        </Card>
+      </main>
+    </>
+  );
+}

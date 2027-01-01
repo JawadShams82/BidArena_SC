@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
-import { errorMessage } from "./error-messages";
+import { databaseErrorMessage, errorMessage } from "./error-messages";
 
 const fallback = errorMessage(undefined);
 
@@ -26,3 +26,15 @@ test.each(["SOMETHING_NEW", "toString", ""])(
     expect(errorMessage(code)).toBe(fallback);
   },
 );
+
+test("a refusal from one of our own database rules uses its code", () => {
+  expect(databaseErrorMessage({ code: "P0001", message: "SETUP_LOCKED" })).toBe(
+    errorMessage("SETUP_LOCKED"),
+  );
+});
+
+test("other database errors never show their technical text", () => {
+  expect(
+    databaseErrorMessage({ code: "42501", message: "permission denied" }),
+  ).toBe(fallback);
+});

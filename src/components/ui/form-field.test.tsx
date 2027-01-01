@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, expect, test } from "vitest";
-import { FormField } from "./form-field";
+import { FormField, SelectField } from "./form-field";
 
 afterEach(cleanup);
 
@@ -37,4 +37,16 @@ test("a disabled field says why", () => {
 
   expect(input.disabled).toBe(true);
   expect(description(input)).toEqual(["Already started"]);
+});
+
+test("a list of choices has the same label, error and reason", () => {
+  render(
+    <SelectField label="Sport" error="Choose a sport" disabledReason="Locked">
+      <option>Football</option>
+    </SelectField>,
+  );
+  const select = screen.getByLabelText<HTMLSelectElement>("Sport");
+
+  expect(select.disabled).toBe(true);
+  expect(description(select)).toEqual(["Error: Choose a sport", "Locked"]);
 });
