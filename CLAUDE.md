@@ -1,6 +1,6 @@
 # BidArena_SC
 
-A live sports auction for Bangladeshi universities. Student team managers bid virtual points on football or cricket players, an admin controls the auction, and spectators watch by link. Target date: 1 January 2027.
+A live sports auction for Bangladeshi universities. Student team managers bid virtual points on football or cricket players, an admin controls the auction, and spectators watch by link. Target date: 16 January 2027.
 
 Stack: Next.js, TypeScript, Tailwind CSS, Supabase, Vercel.
 
