@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   savePlayer: vi.fn(),
   removePlayer: vi.fn(),
+  addPlayers: vi.fn(),
   upload: vi.fn(),
   remove: vi.fn(),
   preparePhoto: vi.fn(),
@@ -13,6 +14,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock("./player-actions", () => ({
   savePlayer: mocks.savePlayer,
   removePlayer: mocks.removePlayer,
+  addPlayers: mocks.addPlayers,
 }));
 vi.mock("@/lib/supabase/browser", () => ({
   createClient: () => ({
@@ -34,6 +36,8 @@ const player = {
   department: "EEE",
   photo_path: null,
   base_price: 700,
+  position: "GK",
+  player_type: null,
 };
 const show = (players = [player]) =>
   render(<Players auctionId="a" players={players} lowestBasePrice={500} />);
@@ -73,6 +77,8 @@ test("a player with a photo is uploaded, then saved", async () => {
     name: "New Player",
     department: "CSE",
     basePrice: "500",
+    position: "",
+    playerType: "",
     photoPath: path,
   });
 });
@@ -127,4 +133,38 @@ test("a refused removal is explained and closes the question", async () => {
   );
   expect((await screen.findByRole("alert")).textContent).toBe("Error: Already offered.");
   expect(dialog.open).toBe(false);
+});
+
+async function paste(text: string) {
+  show();
+  await userEvent.click(screen.getByText("Add many players from a spreadsheet"));
+  await userEvent.click(screen.getByLabelText("Rows copied from your spreadsheet"));
+  await userEvent.paste(text);
+}
+
+test("a pasted list is shown first, then added", async () => {
+  mocks.addPlayers.mockResolvedValue({ added: 2 });
+  const text = "1\tOne\tGK\t500\tEEE\tGold\n2\tTwo\tST\t700\tCSE\tGold";
+  await paste(text);
+  expect(screen.getByText(/^2 players found/)).toBeTruthy();
+  expect(mocks.addPlayers).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole("button", { name: "Add 2 players" }));
+  expect(mocks.addPlayers).toHaveBeenCalledWith("a", text);
+  expect(await screen.findByText("2 players added.")).toBeTruthy();
+  expect(screen.queryByRole("table")).toBeNull();
+});
+
+test("a pasted list with a problem names the row and is not sent", async () => {
+  await paste("One\tGK\t500\tEEE\tGold\nTest Player\tGK\t700\tEEE\tGold");
+  expect(screen.getByText(/^Row 2, Test Player: .*already in the list/)).toBeTruthy();
+  await userEvent.click(screen.getByRole("button", { name: "Add 2 players" }));
+  expect(mocks.addPlayers).not.toHaveBeenCalled();
+});
+
+test("a refused list stays on screen with the reason", async () => {
+  mocks.addPlayers.mockRejectedValue(new Error("offline"));
+  await paste("One\tGK\t500\tEEE\tGold");
+  await userEvent.click(screen.getByRole("button", { name: "Add 1 player" }));
+  expect(await screen.findByText(/Something went wrong/)).toBeTruthy();
+  expect(screen.getByRole("table")).toBeTruthy();
 });

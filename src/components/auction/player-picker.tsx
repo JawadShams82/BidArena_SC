@@ -6,11 +6,12 @@ import { errorMessage } from "@/lib/auction/error-messages";
 import { points } from "@/lib/auction/format";
 import type { AuctionState } from "@/lib/auction/state";
 import type { AdminActions } from "@/lib/auction/use-admin-actions";
+import { playerDetails } from "@/lib/players/details";
 import type { Tables } from "@/lib/supabase/database.types";
 
 export type PickerPlayer = Pick<
   Tables<"players">,
-  "id" | "name" | "department" | "base_price"
+  "id" | "name" | "department" | "base_price" | "position" | "player_type"
 >;
 
 type PlayerPickerProps = {
@@ -34,13 +35,17 @@ export function PlayerPicker({ state, players, actions }: PlayerPickerProps) {
   );
   const wanted = search.trim().toLowerCase();
   const found = players
-    .filter((player) => player.name.toLowerCase().includes(wanted))
+    .filter((player) =>
+      [player.name, ...playerDetails(player)].some((text) =>
+        text.toLowerCase().includes(wanted),
+      ),
+    )
     .sort((a, b) => Number(buyer.has(a.id)) - Number(buyer.has(b.id)));
 
   return (
     <div className="flex flex-col gap-3">
       <FormField
-        label="Search by name"
+        label="Search by name, position or type"
         type="search"
         value={search}
         onChange={(event) => setSearch(event.target.value)}
@@ -50,7 +55,7 @@ export function PlayerPicker({ state, players, actions }: PlayerPickerProps) {
           {errorMessage(problem)}
         </p>
       )}
-      {found.length === 0 && <p>No player has this name.</p>}
+      {found.length === 0 && <p>No player matches this.</p>}
       <ul className="flex max-h-120 flex-col gap-2 overflow-y-auto">
         {found.map((player) => (
           <li
@@ -60,7 +65,7 @@ export function PlayerPicker({ state, players, actions }: PlayerPickerProps) {
             <div className="min-w-0">
               <p className="wrap-anywhere">{player.name}</p>
               <p className="type-label text-text-muted wrap-anywhere">
-                {player.department}
+                {[player.department, ...playerDetails(player)].join(" · ")}
               </p>
               <p className="type-label text-gold">{points(player.base_price)}</p>
             </div>

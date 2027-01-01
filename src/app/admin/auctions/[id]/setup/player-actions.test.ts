@@ -3,7 +3,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 const world = vi.hoisted(() => ({
   role: "admin",
   writes: [] as unknown[],
-  before: null as { photo_path: string | null } | null,
+  before: null as object | null,
   result: {} as { data?: unknown; error?: unknown },
   removed: [] as string[],
 }));
@@ -38,12 +38,12 @@ vi.mock("@/lib/supabase/server", () => {
   };
 });
 
-const { savePlayer, removePlayer } = await import("./player-actions");
+const { addPlayers, savePlayer, removePlayer } = await import("./player-actions");
 
 const auction = "a0000000-0000-4000-8000-000000000001";
 const photo = `${auction}/b0000000-0000-4000-8000-000000000002.jpg`;
-const input = { name: " Test Player ", department: " EEE ", basePrice: "1,500" };
-const values = { name: "Test Player", department: "EEE", base_price: 1500 };
+const input = { name: " Test Player ", department: " EEE ", basePrice: "1,500", position: " GK ", playerType: " " };
+const values = { name: "Test Player", department: "EEE", base_price: 1500, position: "GK", player_type: null };
 
 beforeEach(() => {
   Object.assign(world, {
@@ -71,6 +71,7 @@ test("a new player is saved with their photo", async () => {
 
 test("missing details are all named and nothing is written", async () => {
   const errors = await savePlayer(auction, null, {
+    ...input,
     name: " ",
     department: "",
     basePrice: "0",
@@ -120,4 +121,40 @@ test("an offered player is kept, with their photo", async () => {
   };
   expect((await removePlayer(auction, "p")).error).toMatch(/already been offered/);
   expect(world.removed).toEqual([]);
+});
+
+const list = "1\tPlayer One\tGK\t500\tEEE\tgold\n2\tPlayer Two\t\t700\tCSE\t";
+
+test("a pasted list is added in one step", async () => {
+  world.before = { min_base_price: 500, players: [] };
+  expect(await addPlayers(auction, list)).toEqual({ added: 2 });
+  expect(world.writes).toEqual([
+    ["insert", [
+      { auction_id: auction, name: "Player One", department: "EEE", base_price: 500, position: "GK", player_type: "Gold" },
+      { auction_id: auction, name: "Player Two", department: "CSE", base_price: 700, position: null, player_type: null },
+    ]],
+  ]);
+});
+
+test("one wrong row stops the whole list", async () => {
+  world.before = { min_base_price: 600, players: [] };
+  expect((await addPlayers(auction, list)).error).toMatch(/^Row 1: .*below/);
+  world.before = { min_base_price: 500, players: [{ name: "Player Two", department: "CSE" }] };
+  expect((await addPlayers(auction, list)).error).toMatch(/^Row 2: .*already/);
+  expect((await addPlayers(auction, " \n ")).error).toMatch(/at least one/);
+  expect(world.writes).toEqual([]);
+});
+
+test("a list the database refuses is not reported as added", async () => {
+  world.before = { min_base_price: 500, players: [] };
+  world.result = { data: null, error: { code: "P0001", message: "BASE_PRICE_TOO_LOW" } };
+  const answer = await addPlayers(auction, list);
+  expect(answer.added).toBeUndefined();
+  expect(answer.error).toMatch(/cannot be below/);
+});
+
+test("a manager cannot add a list", async () => {
+  world.role = "manager";
+  await expect(addPlayers(auction, list)).rejects.toThrow("redirect");
+  expect(world.writes).toEqual([]);
 });

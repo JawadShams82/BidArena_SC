@@ -111,14 +111,14 @@ isOneToOne: false
                   ]
                 },"players": {
                   Row: {
-                    "auction_id": string,"base_price": number,"department": string,"id": string,"name": string,"photo_path": string | null
+                    "auction_id": string,"base_price": number,"department": string,"id": string,"name": string,"photo_path": string | null,"player_type": string | null,"position": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "auction_id": string,"base_price": number,"department": string,"id"?: string,"name": string,"photo_path"?: string | null
+                    "auction_id": string,"base_price": number,"department": string,"id"?: string,"name": string,"photo_path"?: string | null,"player_type"?: string | null,"position"?: string | null
                   }
                   Update: {
-                    "auction_id"?: string,"base_price"?: number,"department"?: string,"id"?: string,"name"?: string,"photo_path"?: string | null
+                    "auction_id"?: string,"base_price"?: number,"department"?: string,"id"?: string,"name"?: string,"photo_path"?: string | null,"player_type"?: string | null,"position"?: string | null
                   }
                   Relationships: [
                     {

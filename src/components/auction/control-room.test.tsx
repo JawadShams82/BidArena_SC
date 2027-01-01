@@ -106,12 +106,12 @@ test("players can be searched, and sold ones cannot be offered", async () => {
     "Example Goalkeeper", "Example Playmaker", "Example Striker", "Example Sweeper",
     "Trial Winger", "Sample Captain", // sold players come last
   ]);
-  await userEvent.type(picker.getByLabelText("Search by name"), " KEEPER");
+  await userEvent.type(picker.getByLabelText(/^Search by name/), " KEEPER");
   expect(names()).toEqual(["Example Goalkeeper", "Sample Keeper"]);
   expect(picker.getByText("Sold to Example Tigers")).toBeTruthy();
   expect(picker.getAllByRole("button")).toHaveLength(1);
-  await userEvent.type(picker.getByLabelText("Search by name"), "zz");
-  expect(picker.getByText("No player has this name.")).toBeTruthy();
+  await userEvent.type(picker.getByLabelText(/^Search by name/), "zz");
+  expect(picker.getByText("No player matches this.")).toBeTruthy();
 });
 
 test("a wrong increment is explained and not sent", async () => {

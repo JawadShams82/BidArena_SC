@@ -160,9 +160,15 @@ Every task here is database work and includes pgTAP tests for success and for ea
 - **Work:** Check every screen against DESIGN.md sections 7 and 8, and fix problems.
 - **Done when:** Automated accessibility checks report no serious problems, and the listed screen sizes and keyboard use have been checked by hand.
 
+### T22. Bulk add, position and player type
+- **Requirements:** R1, R20, R29
+- **Depends on:** T09, T18, T20
+- **Work:** Let the admin paste many players from a spreadsheet and check them before adding. Store and show each player's position and type.
+- **Done when:** An admin can add more than 200 invented players in one step, a wrong row is explained and nothing is added, and everyone sees the position and type of the player on offer.
+
 ### T21. Rehearsal and launch
 - **Requirements:** R4, R5, R27, R28
-- **Depends on:** T03, T19, T20, H5, H6
+- **Depends on:** T03, T19, T20, T22, H5, H6
 - **Work:** Write a one-page event-day guide, then rehearse on production with separate devices, including one connection loss and one undo.
 - **Done when:** The owner confirms the rehearsal passed, rehearsal data is removed, no paid plan is active, and the repository contains no secrets or real student data.
 
@@ -170,12 +176,12 @@ Every task here is database work and includes pgTAP tests for success and for ea
 
 | Requirement | Tasks | Requirement | Tasks |
 |---|---|---|---|
-| R1 | T09, T16 | R15 | T04, T16, T17, T18, T20 |
+| R1 | T09, T16, T22 | R15 | T04, T16, T17, T18, T20 |
 | R2 | T09, T12, T16 | R16 | T01, T02, T03 |
 | R3 | T12, T16, T19 | R17 | T06, T08, T12, T17, T19 |
 | R4 | T15, T16, T19, T21 | R18 | T16, T19 |
 | R5 | T15, T16, T21 | R19 | T05, T08 |
-| R6 | T12, T17, T19 | R20 | T06, T09 |
+| R6 | T12, T17, T19 | R20 | T06, T09, T22 |
 | R7 | T10, T13, T17 | R21 | T06, T07, T10 |
 | R8 | T13, T17, T19 | R22 | T06, T07, T16 |
 | R9 | T17 | R23 | T06, T07, T10 |
@@ -184,3 +190,4 @@ Every task here is database work and includes pgTAP tests for success and for ea
 | R12 | T11, T18 | R26 | T04, T20 |
 | R13 | T13, T18, T19 | R27 | T02, T06, T09, T21 |
 | R14 | T14, T18, T19 | R28 | T03, T21 |
+| R29 | T22 | | |

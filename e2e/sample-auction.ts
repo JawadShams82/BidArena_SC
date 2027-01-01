@@ -69,8 +69,8 @@ export async function createSampleAuction() {
   );
   check(
     await supabase.from("players").insert([
-      { auction_id, name: "Sample Striker", department: "Physics", base_price: 500 },
-      { auction_id, name: "Sample Keeper", department: "Law", base_price: 500 },
+      { auction_id, name: "Sample Striker", department: "Physics", base_price: 500, position: "ST", player_type: "Gold" },
+      { auction_id, name: "Abdullah Mohammad Rahman Khan", department: "Law", base_price: 500, position: null, player_type: null },
     ]),
   );
   return { auctionId: auction_id, admin, managerA, managerB };

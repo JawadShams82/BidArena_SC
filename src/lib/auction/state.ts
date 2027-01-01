@@ -12,7 +12,13 @@ export type Lot = Pick<Tables<"lots">, "id" | "ends_at" | "remaining_ms"> & {
   next_bid: number;
   player: Pick<
     Tables<"players">,
-    "id" | "name" | "department" | "photo_path" | "base_price"
+    | "id"
+    | "name"
+    | "department"
+    | "photo_path"
+    | "base_price"
+    | "position"
+    | "player_type"
   >;
   /** Newest first. The first one is the highest. */
   bids: Bid[];

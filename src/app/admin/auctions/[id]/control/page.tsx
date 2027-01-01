@@ -14,7 +14,7 @@ export default async function ControlPage(props: PageProps<"/admin/auctions/[id]
   const supabase = await createClient();
   const { data: auction, error } = await supabase
     .from("auctions")
-    .select("id, name, players (id, name, department, base_price)")
+    .select("id, name, players (id, name, department, base_price, position, player_type)")
     .eq("id", id)
     .order("name", { referencedTable: "players" })
     .maybeSingle();

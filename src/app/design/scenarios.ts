@@ -53,6 +53,8 @@ const running: AuctionState = {
       department: "Computer Science and Engineering",
       photo_path: null,
       base_price: 1400,
+      position: "ST",
+      player_type: "Platinum",
     },
     bids: [bid("a", 1600, 4), bid("b", 1500, 9), bid("a", 1400, 15)],
   },
@@ -140,6 +142,8 @@ const player = (id: string, name: string, base_price = 500) => ({
   name,
   department: "Physics",
   base_price,
+  position: name.endsWith("keeper") ? "GK" : "CM",
+  player_type: base_price > 1000 ? "Platinum" : null,
 });
 
 /** Everyone in the auction: the player on offer, the squads and a few more. */
