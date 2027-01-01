@@ -38,12 +38,12 @@ University sports organisers in Bangladesh need a fair, exciting way to split fo
 
 ## 6. Requirements
 
-R1-R16 come from the original brief. R17-R28 are rules agreed afterwards.
+R1-R16 come from the original brief. R17-R29 are rules agreed afterwards.
 
 ### Live Auction Room
 
-**R1. Player identity.** Show the current player's photo, name and department.
-- All three are visible without scrolling on a phone and a laptop.
+**R1. Player identity.** Show the current player's photo, name and department, and their position and type (R29).
+- All of them are visible without scrolling on a phone and a laptop.
 - A player without a photo shows a placeholder with their initials.
 
 **R2. Base price.** Show the current player's base price.
@@ -128,7 +128,8 @@ R1-R16 come from the original brief. R17-R28 are rules agreed afterwards.
 **R19. Accounts.** The admin creates manager accounts. There is no public sign-up.
 - The admin sets an email and temporary password, can reset the password, and can assign the manager to a team.
 
-**R20. Player management.** The admin adds, edits and removes players: name, photo, department, sport and base price.
+**R20. Player management.** The admin adds, edits and removes players: name, photo, department, sport, base price, position and type.
+- The admin can paste many players from a spreadsheet. They are shown for checking first, then all of them are added, or none if any row has a problem.
 - The player's sport is the sport of the auction they are added to (R21).
 - A player who has already been offered cannot be removed, and their base price cannot change.
 
@@ -156,9 +157,13 @@ R1-R16 come from the original brief. R17-R28 are rules agreed afterwards.
 **R27. Privacy.** The repository is public, so it contains no passwords, keys or real student data.
 - Tests and sample data use invented people.
 - The app stores no student ID, phone number or date of birth for players.
-- The setup screen reminds the admin to get each player's permission, because names, departments and photos are visible to anyone with the link.
+- The setup screen reminds the admin to get each player's permission, because names, departments, photos, positions and types are visible to anyone with the link.
 
 **R28. Zero cost.** Everything runs on free plans.
+
+**R29. Position and type.** A player can have a position, such as CM, and a type, which is the organiser's own group, such as Gold.
+- Both are optional free text. They are information only and do not change any auction rule.
+- The admin can search for the next player by name, position or type.
 
 ## 7. Success check
 

@@ -92,7 +92,7 @@ With reduced motion enabled, all of these become instant changes.
 
 | Component | Content and states |
 |---|---|
-| Player card | Photo (4:5), name, department, base price; no-photo placeholder |
+| Player card | Photo (4:5), name, department, position and type, base price; no-photo placeholder |
 | Bid display | Amount and leading team; "No bids yet" |
 | Timer | Seconds and progress bar; running, last 5 seconds, paused, "Bidding closed" |
 | Bid button | Gradient; full label with amount; ready, sending, leading ("You're the highest bidder"), disabled with reason |
@@ -112,7 +112,7 @@ With reduced motion enabled, all of these become instant changes.
 | 768-1199 px | Player beside bid and timer; teams below | Same, with squad and history below | Player and actions above; player picker and teams below |
 | 1200 px and up | Player and bid take two thirds; teams at the side | Side column shows own budget and squad first | Player picker left, current lot centre, teams right |
 
-- On a 360 x 640 px phone, a manager sees the photo, name, department, base price, current bid, timer and Bid button without scrolling. Use a small photo beside the name at this size.
+- On a 360 x 640 px phone, a manager sees the photo, name, department, position and type, base price, current bid, timer and Bid button without scrolling. Use a small photo beside the name at this size.
 - Nothing scrolls sideways at 360 px.
 - The live room must be readable on a projector at 1920 x 1080.
 - Navigation: managers see Auction and Log out. Admins see Auctions, Setup, Control and Log out. Spectators see no menu.

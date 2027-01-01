@@ -1,6 +1,7 @@
 import { Card } from "@/components/ui/card";
 import { points } from "@/lib/auction/format";
 import type { Lot } from "@/lib/auction/state";
+import { playerDetails } from "@/lib/players/details";
 import { PlayerPhoto } from "./player-photo";
 
 type PlayerCardProps = {
@@ -26,8 +27,15 @@ export function PlayerCard({ player, compact = false }: PlayerCardProps) {
           className={compact ? "w-20" : "w-20 md:w-56 xl:w-72"}
         />
         <div className="min-w-0">
-          <h2 className="type-h1 wrap-anywhere">{player.name}</h2>
-          <p className="wrap-anywhere">{player.department}</p>
+          <h2
+            className={`wrap-anywhere ${player.name.length > 20 ? "max-md:type-h2 md:type-h1" : "type-h1"}`}
+          >
+            {player.name}
+          </h2>
+          {/* One line, and a smaller long name, keep the base price in view on a phone. */}
+          <p className="wrap-anywhere">
+            {[player.department, ...playerDetails(player)].join(" · ")}
+          </p>
           <p className="mt-1">
             <span className="type-label text-text-muted">Base price </span>
             <span className="text-gold">{points(player.base_price)}</span>

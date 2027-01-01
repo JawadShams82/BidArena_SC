@@ -11,6 +11,7 @@ type CommonProps = {
 type OwnedProps = "id" | "disabled" | "aria-describedby" | "aria-invalid";
 
 type FormFieldProps = Omit<ComponentProps<"input">, OwnedProps> & CommonProps;
+type TextAreaFieldProps = Omit<ComponentProps<"textarea">, OwnedProps> & CommonProps;
 type SelectFieldProps = Omit<ComponentProps<"select">, OwnedProps> & CommonProps;
 
 export function FormField(props: FormFieldProps) {
@@ -30,6 +31,17 @@ export function SelectField(props: SelectFieldProps) {
   return (
     <Frame {...field} {...{ label, error, className }}>
       <select {...select} {...field.control} />
+    </Frame>
+  );
+}
+
+/** The same field with several lines. */
+export function TextAreaField(props: TextAreaFieldProps) {
+  const { label, help, error, disabledReason, className, ...textarea } = props;
+  const field = useField({ help, error, disabledReason });
+  return (
+    <Frame {...field} {...{ label, error, className }}>
+      <textarea {...textarea} {...field.control} />
     </Frame>
   );
 }

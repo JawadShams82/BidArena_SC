@@ -95,7 +95,7 @@ erDiagram
 | `profiles` | id (auth user), display_name, role (`admin`, `manager`) | Role is never editable by its owner |
 | `auctions` | id, name, sport (`football`, `cricket`), status (`draft`, `live`, `paused`, `ended`), budget, min_squad, max_squad, min_base_price, increment, version | At most one row is `live` or `paused` (R21) |
 | `teams` | id, auction_id, name, manager_id | A manager has at most one team per auction |
-| `players` | id, auction_id, name, department, photo_path, base_price | base_price >= the auction's min_base_price |
+| `players` | id, auction_id, name, department, photo_path, base_price, position, player_type | Position and type are optional; base_price >= the auction's min_base_price |
 | `lots` | id, auction_id, player_id, status (`open`, `sold`, `unsold`, `cancelled`), ends_at, remaining_ms, current_bid_id | One `open` lot per auction; one `sold` lot per player |
 | `bids` | id, lot_id, team_id, amount, created_at, voided_at | Rows are voided, never deleted |
 | `actions` | id, auction_id, type, lot_id, bid_id, created_at, undone_at | Ordered log used by Undo |

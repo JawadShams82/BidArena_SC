@@ -73,6 +73,7 @@ test("an admin, two managers and a spectator go through an auction", async ({
     await onAllScreens((page) =>
       expect(page.getByRole("heading", { name: "Sample Striker" })).toBeVisible(),
     );
+    await everyoneSees("ST · Gold");
     await everyoneSees("No bids yet");
   });
 
@@ -137,6 +138,18 @@ test("an admin, two managers and a spectator go through an auction", async ({
       "Sample Striker700 pts",
     );
     await press(managerA, "Teams");
+  });
+
+  // DESIGN.md section 7, with a long name and no scrolling.
+  await test.step("a small phone shows the whole player and the Bid button", async () => {
+    await managerA.evaluate(() => window.scrollTo(0, 0));
+    await press(admin, "Offer Abdullah Mohammad Rahman Khan");
+    const price = await managerA.getByText("Base price").boundingBox();
+    const bid = await managerA.getByRole("button", { name: "Bid 500 pts" }).boundingBox();
+    expect(price!.y + price!.height).toBeLessThan(bid!.y - 8);
+    await press(admin, "Close bidding");
+    await press(admin, "Unsold");
+    await everyoneSees("Unsold");
   });
 
   await test.step("the admin ends the auction", async () => {

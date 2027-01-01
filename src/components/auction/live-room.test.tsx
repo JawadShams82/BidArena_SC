@@ -23,7 +23,7 @@ const show = (name: Scenario, connection?: Connection) =>
 test("the player, the base price and the highest bid are shown", () => {
   show("Bidding");
   expect(screen.getByRole("heading", { name: "Example Striker" })).toBeTruthy();
-  expect(screen.getByText("Computer Science and Engineering")).toBeTruthy();
+  expect(screen.getByText("Computer Science and Engineering · ST · Platinum")).toBeTruthy();
   expect(screen.getByText("Base price").parentElement?.textContent).toBe(
     "Base price 1,400 pts",
   );

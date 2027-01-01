@@ -139,3 +139,35 @@ test("the other screens at every size", async ({ browser }) => {
   }
   expect(found).toEqual([]);
 });
+
+test("a list of 222 players is pasted, checked and added", async ({ browser }) => {
+  const sample = await createSampleAuction();
+  const admin = await open(browser, laptop, sample.admin);
+  await admin.goto(`/admin/auctions/${sample.auctionId}/setup`, { waitUntil: "networkidle" });
+  const rows = Array.from({ length: 222 }, (_, index) =>
+    [index + 1, `Invented Player ${index + 1}`, "RM/LM", 500, "EEE", "Gold"].join("\t"),
+  );
+  await admin.getByText("Add many players from a spreadsheet").click();
+  const box = admin.getByLabel("Rows copied from your spreadsheet");
+  const found: string[] = [];
+  const checkSizes = async (where: string) => {
+    for (const [size, viewport] of Object.entries(sizes)) {
+      await admin.setViewportSize(viewport);
+      found.push(...(await problems(admin, `${where}, ${size}`)));
+    }
+  };
+
+  await box.fill([...rows, rows[0]].join("\n"));
+  await expect(admin.getByText("Row 223, Invented Player 1:")).toBeVisible();
+  await checkSizes("a list with a problem");
+
+  await box.fill(rows.join("\n"));
+  await admin.getByRole("button", { name: "Add 222 players" }).click();
+  await expect(admin.getByText("222 players added.")).toBeVisible();
+  await expect(admin.getByText("224 players", { exact: true })).toBeVisible();
+  await checkSizes("a long list");
+
+  await admin.goto(`/admin/auctions/${sample.auctionId}/control`);
+  await expect(admin.getByRole("main")).toContainText("Ready to start?");
+  expect(found).toEqual([]);
+});

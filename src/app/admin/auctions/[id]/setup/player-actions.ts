@@ -5,12 +5,16 @@ import { databaseErrorMessage, errorMessage } from "@/lib/auction/error-messages
 import { parsePositive } from "@/lib/auction/settings";
 import { requireRole } from "@/lib/auth/profile";
 import { bucket, isPhotoPath } from "@/lib/players/photo";
+import { readPastedPlayers } from "@/lib/players/paste";
 import { createClient } from "@/lib/supabase/server";
 
 export type PlayerInput = {
   name: string;
   department: string;
   basePrice: string;
+  /** Both can be left empty (R29). */
+  position: string;
+  playerType: string;
   /** A new photo, null to remove the photo, or left out to keep it. */
   photoPath?: string | null;
 };
@@ -48,6 +52,8 @@ export async function savePlayer(
     name,
     department,
     base_price: price.value,
+    position: input.position.trim() || null,
+    player_type: input.playerType.trim() || null,
     ...(photoPath !== undefined && { photo_path: photoPath }),
   };
 
@@ -78,6 +84,46 @@ export async function savePlayer(
 
   revalidatePath(setupPath(auctionId));
   return null;
+}
+
+/**
+ * Adds every player in text copied from a spreadsheet, or none of them. The text
+ * is read again here, against the players who are in the auction now.
+ */
+export async function addPlayers(
+  auctionId: string,
+  text: string,
+): Promise<{ error?: string; added?: number }> {
+  await requireRole("admin");
+  const supabase = await createClient();
+  const { data: auction, error: readError } = await supabase
+    .from("auctions")
+    .select("min_base_price, players (name, department)")
+    .eq("id", auctionId)
+    .maybeSingle();
+  if (readError) return { error: databaseErrorMessage(readError) };
+  if (!auction) return { error: errorMessage("NOT_FOUND") };
+
+  const rows = readPastedPlayers(text, auction.min_base_price, auction.players);
+  const wrong = rows.find((row) => row.problem);
+  if (wrong) return { error: `Row ${wrong.line}: ${wrong.problem}` };
+  if (rows.length === 0) return { error: "Paste at least one player." };
+
+  // One statement, so the database keeps all of them or none.
+  const { error } = await supabase.from("players").insert(
+    rows.map((row) => ({
+      auction_id: auctionId,
+      name: row.name,
+      department: row.department,
+      base_price: row.basePrice,
+      position: row.position || null,
+      player_type: row.playerType || null,
+    })),
+  );
+  if (error) return { error: databaseErrorMessage(error) };
+
+  revalidatePath(setupPath(auctionId));
+  return { added: rows.length };
 }
 
 export async function removePlayer(

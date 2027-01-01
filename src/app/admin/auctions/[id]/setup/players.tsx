@@ -13,7 +13,9 @@ import {
   preparePhoto,
 } from "@/lib/players/photo";
 import { createClient } from "@/lib/supabase/browser";
+import { playerDetails } from "@/lib/players/details";
 import { FormResult } from "../../settings-form";
+import { BulkAdd } from "./bulk-add";
 import { removePlayer, savePlayer, type PlayerErrors } from "./player-actions";
 
 export type Player = {
@@ -22,6 +24,8 @@ export type Player = {
   department: string;
   photo_path: string | null;
   base_price: number;
+  position: string | null;
+  player_type: string | null;
 };
 
 type PlayersProps = {
@@ -34,9 +38,10 @@ export function Players({ auctionId, players, lowestBasePrice }: PlayersProps) {
   return (
     <div className="flex flex-col gap-4">
       <p className="rounded-control border border-border-control bg-surface-raised p-3">
-        Get each player&apos;s permission first. Their name, department and photo
-        are visible to anyone with the link.
+        Get each player&apos;s permission first. Anyone with the link can see
+        their name, department, photo, position and type.
       </p>
+      <BulkAdd {...{ auctionId, players, lowestBasePrice }} />
       {players.length === 0 ? (
         <p>No players yet.</p>
       ) : (
@@ -86,7 +91,7 @@ function PlayerRow({ auctionId, player }: { auctionId: string; player: Player })
         <div className="min-w-0 flex-1">
           <p className="wrap-anywhere">{player.name}</p>
           <p className="type-label wrap-anywhere text-text-muted">
-            {player.department}
+            {[player.department, ...playerDetails(player)].join(" · ")}
           </p>
           <p className="text-gold">{player.base_price.toLocaleString("en")} pts</p>
         </div>
@@ -174,6 +179,20 @@ function PlayerForm({ auctionId, player, basePrice }: PlayerFormProps) {
           required
         />
         <FormField
+          label="Position"
+          name="position"
+          autoComplete="off"
+          help="Optional, for example CM or Bowler."
+          defaultValue={player?.position ?? ""}
+        />
+        <FormField
+          label="Player type"
+          name="playerType"
+          autoComplete="off"
+          help="Optional. Your own group, for example Gold."
+          defaultValue={player?.player_type ?? ""}
+        />
+        <FormField
           label="Base price (pts)"
           name="basePrice"
           inputMode="numeric"
@@ -243,6 +262,8 @@ async function save(
     name: text("name"),
     department: text("department"),
     basePrice: text("basePrice"),
+    position: text("position"),
+    playerType: text("playerType"),
     photoPath,
   }).catch((): PlayerErrors => ({ form: errorMessage(undefined) }));
   if (!errors) return { errors: {}, saved: true };

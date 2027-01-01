@@ -21,7 +21,7 @@ export default async function SetupPage(props: PageProps<"/admin/auctions/[id]/s
   const { data: auction, error } = await supabase
     .from("auctions")
     .select(
-      "*, teams (id, name, manager_id), players (id, name, department, photo_path, base_price)",
+      "*, teams (id, name, manager_id), players (id, name, department, photo_path, base_price, position, player_type)",
     )
     .eq("id", id)
     .order("name", { referencedTable: "teams" })
