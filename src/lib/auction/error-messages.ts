@@ -11,6 +11,14 @@ const messages = {
     "This player has already been offered, so they cannot be removed and their base price cannot change.",
   NOT_A_MANAGER: "Choose a team manager's account.",
   NOT_FOUND: "This no longer exists. Refresh the page.",
+  MANAGER_HAS_TEAM: "This manager already has a team in this auction.",
+  NAME_MISSING: "Enter the manager's name.",
+  EMAIL_INVALID: "Enter a full email address.",
+  EMAIL_TAKEN: "An account with this email already exists.",
+  PASSWORD_LENGTH: "Use 8 to 72 characters.",
+  PASSWORD_WEAK: "This password is too easy to guess. Choose another.",
+  NOT_LOGGED_IN: "Your login has ended. Log in again.",
+  FORBIDDEN: "Your account is not allowed to do this.",
   NO_ROLE: "This account is not set up yet. Ask the admin for help.",
 };
 
