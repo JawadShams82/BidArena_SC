@@ -22,7 +22,7 @@ Only the project owner can do these.
 | H2 | Create two free Supabase projects (staging, production) and turn off public sign-up in both | T03 |
 | H3 | Create a Vercel account and connect the repository | T03 |
 | H4 | Add the secrets listed in ARCHITECTURE.md section 7 directly in GitHub and Vercel, never in chat or a file | T03 |
-| H5 | Create the first admin in the Supabase dashboard, following the steps written in T05 | T21 |
+| H5 | Create the first admin in the Supabase dashboard, following [FIRST_ADMIN.md](FIRST_ADMIN.md) | T21 |
 | H6 | Collect player names, departments and photos, with permission | T21 |
 
 ## M1: Foundation

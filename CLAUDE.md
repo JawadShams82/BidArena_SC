@@ -28,13 +28,14 @@ Created in T01 unless marked. Correct this list if a command changes.
 | Command | Purpose |
 |---|---|
 | `npm ci` | Install dependencies |
-| `npm run dev` | Start the app |
+| `npm run dev` | Start the app; login needs `.env.local`, described in `.env.example` (T05) |
 | `npm run lint` | ESLint and TypeScript checks |
 | `npm test` | Unit tests |
 | `npm run build` | Production build |
 | `npx supabase start` | Start the local database; needs Docker (T02) |
 | `npx supabase db reset` | Rebuild the local database from migrations and sample data (T02) |
 | `npm run test:db` | Database tests; the local database must be running (T02) |
+| `npm run db:types` | Regenerate the database types after a migration; the local database must be running (T05) |
 | `npm run test:e2e` | Browser tests (T19) |
 
 ## Conventions
