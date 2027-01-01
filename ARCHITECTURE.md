@@ -12,7 +12,7 @@ Requirement IDs refer to [PRD.md](PRD.md).
 | Live updates | Supabase Realtime | No separate WebSocket server to host |
 | Login and photos | Supabase Auth and Storage | Same free project, same access rules |
 | Hosting | Vercel Hobby | Free, with a preview link per PR |
-| Unit tests | Vitest | Fast tests for display and timer logic |
+| Unit tests | Vitest, with Testing Library and happy-dom for components | Fast tests for display and timer logic |
 | Database tests | pgTAP through the Supabase CLI | The auction rules live in the database |
 | Browser tests | Playwright | Can run admin, manager and spectator together |
 
@@ -60,6 +60,7 @@ src/
     admin/auctions/[id]/setup/       settings, teams, managers, players
     admin/auctions/[id]/control/     live control (R10-R14)
     api/                             routes listed in section 6
+    design/                          every base component, for review; not on the live site
   components/ui/                     base components from DESIGN.md
   components/auction/                player card, timer, bid panel, team list
   lib/auction/                       state hook, clock, error messages
