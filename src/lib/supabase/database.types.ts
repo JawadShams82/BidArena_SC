@@ -5,7 +5,39 @@ export type Database = {
   
   "public": {
           Tables: {
-            "auctions": {
+            "actions": {
+                  Row: {
+                    "auction_id": string,"bid_id": string | null,"created_at": string,"id": number,"lot_id": string,"type": Database["public"]['Enums']["action_type"],"undone_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auction_id": string,"bid_id"?: string | null,"created_at"?: string,"id"?: never,"lot_id": string,"type": Database["public"]['Enums']["action_type"],"undone_at"?: string | null
+                  }
+                  Update: {
+                    "auction_id"?: string,"bid_id"?: string | null,"created_at"?: string,"id"?: never,"lot_id"?: string,"type"?: Database["public"]['Enums']["action_type"],"undone_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "actions_auction_id_fkey"
+      columns: ["auction_id"]
+isOneToOne: false
+      referencedRelation: "auctions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "actions_bid_id_lot_id_fkey"
+      columns: ["bid_id","lot_id"]
+isOneToOne: false
+      referencedRelation: "bids"
+      referencedColumns: ["id","lot_id"]
+    },{
+      foreignKeyName: "actions_lot_id_auction_id_fkey"
+      columns: ["lot_id","auction_id"]
+isOneToOne: false
+      referencedRelation: "lots"
+      referencedColumns: ["id","auction_id"]
+    }
+                  ]
+                },"auctions": {
                   Row: {
                     "budget": number,"id": string,"increment": number,"max_squad": number,"min_base_price": number,"min_squad": number,"name": string,"sport": Database["public"]['Enums']["sport"],"status": Database["public"]['Enums']["auction_status"],"version": number
                   }
@@ -18,6 +50,84 @@ export type Database = {
                   }
                   Relationships: [
                     
+                  ]
+                },"bids": {
+                  Row: {
+                    "amount": number,"created_at": string,"id": string,"lot_id": string,"team_id": string,"voided_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"created_at"?: string,"id"?: string,"lot_id": string,"team_id": string,"voided_at"?: string | null
+                  }
+                  Update: {
+                    "amount"?: number,"created_at"?: string,"id"?: string,"lot_id"?: string,"team_id"?: string,"voided_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "bids_lot_id_fkey"
+      columns: ["lot_id"]
+isOneToOne: false
+      referencedRelation: "lots"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "bids_team_id_fkey"
+      columns: ["team_id"]
+isOneToOne: false
+      referencedRelation: "teams"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"lots": {
+                  Row: {
+                    "auction_id": string,"current_bid_id": string | null,"ends_at": string | null,"id": string,"player_id": string,"remaining_ms": number | null,"status": Database["public"]['Enums']["lot_status"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auction_id": string,"current_bid_id"?: string | null,"ends_at"?: string | null,"id"?: string,"player_id": string,"remaining_ms"?: number | null,"status"?: Database["public"]['Enums']["lot_status"]
+                  }
+                  Update: {
+                    "auction_id"?: string,"current_bid_id"?: string | null,"ends_at"?: string | null,"id"?: string,"player_id"?: string,"remaining_ms"?: number | null,"status"?: Database["public"]['Enums']["lot_status"]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "lots_auction_id_fkey"
+      columns: ["auction_id"]
+isOneToOne: false
+      referencedRelation: "auctions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "lots_current_bid_in_same_lot"
+      columns: ["current_bid_id","id"]
+isOneToOne: false
+      referencedRelation: "bids"
+      referencedColumns: ["id","lot_id"]
+    },{
+      foreignKeyName: "lots_player_id_auction_id_fkey"
+      columns: ["player_id","auction_id"]
+isOneToOne: false
+      referencedRelation: "players"
+      referencedColumns: ["id","auction_id"]
+    }
+                  ]
+                },"players": {
+                  Row: {
+                    "auction_id": string,"base_price": number,"department": string,"id": string,"name": string,"photo_path": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auction_id": string,"base_price": number,"department": string,"id"?: string,"name": string,"photo_path"?: string | null
+                  }
+                  Update: {
+                    "auction_id"?: string,"base_price"?: number,"department"?: string,"id"?: string,"name"?: string,"photo_path"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "players_auction_id_fkey"
+      columns: ["auction_id"]
+isOneToOne: false
+      referencedRelation: "auctions"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"profiles": {
                   Row: {
@@ -33,16 +143,63 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"teams": {
+                  Row: {
+                    "auction_id": string,"id": string,"manager_id": string | null,"name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auction_id": string,"id"?: string,"manager_id"?: string | null,"name": string
+                  }
+                  Update: {
+                    "auction_id"?: string,"id"?: string,"manager_id"?: string | null,"name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "teams_auction_id_fkey"
+      columns: ["auction_id"]
+isOneToOne: false
+      referencedRelation: "auctions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "teams_manager_id_fkey"
+      columns: ["manager_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 }
           }
           Views: {
             [_ in never]: never
           }
           Functions: {
-            [_ in never]: never
+            "is_admin":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"touch_auction":
+{ Args: { "auction_id": string }; Returns: {
+              "budget": number,
+"id": string,
+"increment": number,
+"max_squad": number,
+"min_base_price": number,
+"min_squad": number,
+"name": string,
+"sport": Database["public"]['Enums']["sport"],
+"status": Database["public"]['Enums']["auction_status"],
+"version": number
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "auctions"
+        isOneToOne: true
+        isSetofReturn: false
+      } }
           }
           Enums: {
-            "auction_status": "draft"|"live"|"paused"|"ended","sport": "football"|"cricket","user_role": "admin"|"manager"
+            "action_type": "open_lot"|"bid"|"close_bidding"|"mark_sold"|"mark_unsold","auction_status": "draft"|"live"|"paused"|"ended","lot_status": "open"|"sold"|"unsold"|"cancelled","sport": "football"|"cricket","user_role": "admin"|"manager"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -158,7 +315,7 @@ export type CompositeTypes<
 export const Constants = {
   "public": {
           Enums: {
-            "auction_status": ["draft", "live", "paused", "ended"],"sport": ["football", "cricket"],"user_role": ["admin", "manager"]
+            "action_type": ["open_lot", "bid", "close_bidding", "mark_sold", "mark_unsold"],"auction_status": ["draft", "live", "paused", "ended"],"lot_status": ["open", "sold", "unsold", "cancelled"],"sport": ["football", "cricket"],"user_role": ["admin", "manager"]
           }
         }
 } as const
