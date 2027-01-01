@@ -169,6 +169,8 @@ The team in `place_bid` comes from the logged-in user, never from the request. E
 
 Error codes: `FORBIDDEN`, `NOT_LIVE`, `BIDDING_CLOSED`, `OUTBID`, `ALREADY_HIGHEST`, `OVER_MAX_BID`, `SQUAD_FULL`, `LOT_ALREADY_OPEN`, `PLAYER_UNAVAILABLE`, `DECISION_NOT_READY`, `NO_BIDS`, `NOTHING_TO_UNDO`, `AUCTION_ALREADY_ACTIVE`, `SETUP_INVALID`.
 
+Setup screens can also receive `SETUP_LOCKED`, `BASE_PRICE_TOO_LOW`, `PLAYER_ALREADY_OFFERED` and `NOT_A_MANAGER` when a direct edit is refused. The code is the error's message.
+
 ### Server routes
 
 | Route | Purpose |
@@ -181,7 +183,7 @@ The two admin routes verify the caller's admin role before using the secret key.
 
 ### Live update flow (R4)
 
-1. Every successful change increases `auctions.version` in the same transaction.
+1. Every successful change increases `auctions.version` in the same transaction. A trigger does this for every update of an auction, team or player, so functions that change only lots, bids or actions must also update the auction row.
 2. Browsers subscribe to that auction row.
 3. On a change, reconnect or tab focus, the browser calls `get_auction_state` and replaces its state.
 4. If Realtime is disconnected, it polls every 5 seconds until it returns.
@@ -191,7 +193,9 @@ The two admin routes verify the caller's admin role before using the secret key.
 - Row Level Security is on for every table.
 - Anonymous visitors and managers can read non-draft rows of `auctions` only; all other auction data comes through `get_auction_state`. Users can read their own profile.
 - Admins can edit setup tables. Nobody can write `lots`, `bids` or `actions`, or change an auction's status, except through the functions.
-- After Start, the database rejects changes to budget, squad sizes and lowest base price.
+- After Start, the database rejects changes to sport, budget, squad sizes and lowest base price, and the increment changes only through `set_increment`.
+- `Assumption:` teams can be added or removed only before Start, because Start checks the setup against the number of teams. Renaming a team or changing its manager stays possible.
+- `Assumption:` only a draft auction can be deleted. An account that manages a team cannot be deleted.
 - Public sign-up is disabled in Supabase. The first admin is created by hand in the Supabase dashboard, following [FIRST_ADMIN.md](FIRST_ADMIN.md).
 - A login without a `profiles` row has no role and can open nothing.
 - Every admin and manager page and action first calls `requireRole` in `src/lib/auth/profile.ts`, which reads the role from the database. Hiding a link is never the protection.
