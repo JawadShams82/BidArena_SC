@@ -158,7 +158,7 @@ If the auction is paused, the 15 seconds are stored and start on Resume. Undo is
 
 | Function | Caller | Purpose |
 |---|---|---|
-| `get_auction_state(auction_id)` | Anyone | Full state for a non-draft auction: lot, bids, teams, budgets, max bids, squads, `server_now` |
+| `get_auction_state(auction_id)` | Anyone | Full state for a non-draft auction: open lot, its bids, teams, budgets, max bids, squads, `server_now`. A draft gives `null` |
 | `place_bid(lot_id, amount)` | Manager | Accepts only the exact next bid, so a stale screen cannot overbid |
 | `start_auction`, `pause_auction`, `resume_auction`, `end_auction` | Admin | R10 |
 | `open_lot(auction_id, player_id)` | Admin | R11 |
@@ -168,7 +168,13 @@ If the auction is paused, the 15 seconds are stored and start on Resume. Undo is
 
 The team in `place_bid` comes from the logged-in user, never from the request. Except for `undo_last_action`, lot actions and `place_bid` require status `live`.
 
-Error codes: `FORBIDDEN`, `NOT_LIVE`, `BIDDING_CLOSED`, `OUTBID`, `ALREADY_HIGHEST`, `OVER_MAX_BID`, `SQUAD_FULL`, `LOT_ALREADY_OPEN`, `PLAYER_UNAVAILABLE`, `DECISION_NOT_READY`, `NO_BIDS`, `NOTHING_TO_UNDO`, `AUCTION_ALREADY_ACTIVE`, `SETUP_INVALID`.
+Error codes: `FORBIDDEN`, `NOT_LIVE`, `BIDDING_CLOSED`, `OUTBID`, `ALREADY_HIGHEST`, `OVER_MAX_BID`, `SQUAD_FULL`, `LOT_ALREADY_OPEN`, `PLAYER_UNAVAILABLE`, `DECISION_NOT_READY`, `NO_BIDS`, `NOTHING_TO_UNDO`, `AUCTION_ALREADY_ACTIVE`, `SETUP_INVALID`, `ALREADY_STARTED`, `NOT_PAUSED`, `NOT_FOUND`.
+
+`SETUP_INVALID` lists every problem in the error's details, as JSON: `TOO_FEW_TEAMS`, `TEAMS_WITHOUT_MANAGER` (with the team names), `TOO_FEW_PLAYERS` and `BUDGET_TOO_LOW` (with the numbers `needed` and `found`).
+
+`end_auction` works while live or paused, and answers `LOT_ALREADY_OPEN` while a lot is open or awaiting a decision.
+
+Admin functions begin with `lock_auction_as_admin`, which checks the role and locks the auction row. The budget rule is written once, in `team_budgets`.
 
 Setup screens can also receive `SETUP_LOCKED`, `BASE_PRICE_TOO_LOW`, `PLAYER_ALREADY_OFFERED` and `NOT_A_MANAGER` when a direct edit is refused. The code is the error's message.
 

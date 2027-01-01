@@ -10,6 +10,13 @@ const messages = {
   PLAYER_ALREADY_OFFERED:
     "This player has already been offered, so they cannot be removed and their base price cannot change.",
   NOT_A_MANAGER: "Choose a team manager's account.",
+  SETUP_INVALID: "This auction is not ready to start.",
+  ALREADY_STARTED: "This auction has already started.",
+  AUCTION_ALREADY_ACTIVE:
+    "Another auction is live or paused. End it before starting this one.",
+  NOT_LIVE: "The auction is not live.",
+  NOT_PAUSED: "The auction is not paused.",
+  LOT_ALREADY_OPEN: "Finish with the current player first.",
   NOT_FOUND: "This no longer exists. Refresh the page.",
   MANAGER_HAS_TEAM: "This manager already has a team in this auction.",
   NAME_MISSING: "Enter the manager's name.",
