@@ -112,7 +112,7 @@ export function FormResult({
         </p>
       )}
       {/* Always present, so screen readers notice when the text appears. */}
-      <p role="status" className="type-label text-green empty:hidden">
+      <p role="status" className="type-label text-green empty:sr-only">
         {saved && !pending ? "Saved" : ""}
       </p>
     </>

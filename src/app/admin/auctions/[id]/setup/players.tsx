@@ -100,12 +100,8 @@ function PlayerRow({ auctionId, player }: { auctionId: string; player: Player })
           player={player}
           basePrice={player.base_price}
         />
-        <Button
-          className="mt-4"
-          aria-label={`Remove ${player.name}`}
-          onClick={() => setAsking(true)}
-        >
-          Remove player
+        <Button className="mt-4" onClick={() => setAsking(true)}>
+          Remove player<span className="sr-only"> {player.name}</span>
         </Button>
         <FormResult error={error} pending={removing} />
       </details>

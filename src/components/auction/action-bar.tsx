@@ -36,6 +36,7 @@ export function ActionBar({ state, clock, actions, teamName }: ActionBarProps) {
     <div
       role="group"
       aria-label="Actions"
+      data-bottom-bar
       className="flex flex-col gap-2 border-border bg-surface max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:border-t max-md:px-4 max-md:py-2 md:sticky md:bottom-4 md:rounded-card md:border md:p-4"
     >
       <RefusalMessage refusal={refusal} />
@@ -111,7 +112,7 @@ export function CloseBidding({ state, lot, clock, actions }: CloseBiddingProps) 
 /** Why the last action was refused. Read out when it appears. */
 export function RefusalMessage({ refusal }: { refusal?: Refusal }) {
   return (
-    <div role="alert" className="text-danger empty:hidden">
+    <div role="alert" className="text-danger empty:sr-only">
       {refusal && <p>{refusal.message}</p>}
       {refusal?.problems && (
         <ul className="list-disc pl-6">

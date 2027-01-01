@@ -71,7 +71,12 @@ export function ControlRoomView(props: ControlRoomViewProps) {
     <div
       className={`mx-auto flex max-w-480 flex-col gap-4 p-4 md:gap-6 md:p-6 ${ended ? "" : "max-md:pb-56"}`}
     >
-      <RoomHeader state={state} connection={connection} />
+      <div className="flex flex-wrap items-start gap-x-6 gap-y-4">
+        <div className="min-w-0 max-md:w-full md:flex-1">
+          <RoomHeader state={state} connection={connection} />
+        </div>
+        {!ended && <Lifecycle state={state} actions={actions} />}
+      </div>
 
       <div className="grid items-start gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
         {/* One centre column on a wide screen; separate parts on smaller ones. */}
@@ -125,9 +130,6 @@ export function ControlRoomView(props: ControlRoomViewProps) {
 
         {!ended && (
           <div className="contents xl:order-1 xl:flex xl:flex-col xl:gap-6">
-            <div className="-order-1 md:col-span-2">
-              <Lifecycle state={state} actions={actions} />
-            </div>
             <Card title="Players" className="md:order-3">
               <PlayerPicker state={state} players={players} actions={actions} />
             </Card>

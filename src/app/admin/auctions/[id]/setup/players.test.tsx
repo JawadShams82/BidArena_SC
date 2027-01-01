@@ -107,7 +107,7 @@ test("a refused player leaves no photo behind and keeps what was typed", async (
 test("removing asks first", async () => {
   show();
   await userEvent.click(screen.getByText("Edit"));
-  await userEvent.click(screen.getByRole("button", { name: "Remove Test Player" }));
+  await userEvent.click(screen.getByRole("button", { name: "Remove player Test Player" }));
   expect(mocks.removePlayer).not.toHaveBeenCalled();
   const dialog = screen.getByRole("alertdialog");
   await userEvent.click(
@@ -120,7 +120,7 @@ test("a refused removal is explained and closes the question", async () => {
   mocks.removePlayer.mockResolvedValue({ error: "Already offered." });
   show();
   await userEvent.click(screen.getByText("Edit"));
-  await userEvent.click(screen.getByRole("button", { name: "Remove Test Player" }));
+  await userEvent.click(screen.getByRole("button", { name: "Remove player Test Player" }));
   const dialog = screen.getByRole<HTMLDialogElement>("alertdialog");
   await userEvent.click(
     [...dialog.querySelectorAll("button")].find((b) => b.textContent === "Remove player")!,

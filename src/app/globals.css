@@ -122,6 +122,13 @@
     color-scheme: dark;
   }
 
+  /* Keeps the focused control above a bar that is fixed to the bottom. */
+  html:has([data-bottom-bar]) {
+    @variant max-md {
+      scroll-padding-bottom: 14rem;
+    }
+  }
+
   body {
     @apply type-body bg-bg text-text;
   }

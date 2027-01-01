@@ -36,7 +36,7 @@ Created in T01 unless marked. Correct this list if a command changes.
 | `npx supabase db reset` | Rebuild the local database from migrations and sample data (T02) |
 | `npm run test:db` | Database tests; the local database must be running (T02) |
 | `npm run db:types` | Regenerate the database types after a migration; the local database must be running (T05) |
-| `npm run test:e2e` | A full auction in four browsers; the local database must be running, with no live auction; uses the installed Chrome (T19) |
+| `npm run test:e2e` | A full auction in four browsers, and accessibility checks of every screen; the local database must be running, with no live auction; uses the installed Chrome (T19, T20) |
 
 ## Conventions
 
