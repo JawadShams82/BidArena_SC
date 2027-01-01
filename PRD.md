@@ -17,7 +17,7 @@ University sports organisers in Bangladesh need a fair, exciting way to split fo
 - Run a complete auction for one sport from start to end without a spreadsheet.
 - Show every accepted bid to every connected person within 1 second on a normal connection.
 - Never sell a player above the team's allowed maximum, or to two teams.
-- Be ready for about 10 people on **1 January 2027** at zero monthly cost.
+- Be ready for about 10 people on **16 January 2027** at zero monthly cost.
 
 ## 4. Non-goals
 

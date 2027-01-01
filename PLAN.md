@@ -6,11 +6,14 @@ Each task becomes one GitHub issue, one branch and one PR under [GIT_RULES.md](G
 
 | Target | Milestones |
 |---|---|
-| 30 December 2026 | M1, M2 |
-| 31 December 2026 | M3, M4 |
-| 1 January 2027 | M5 |
+| Done on 1 January 2027 | M1 |
+| 4 January 2027 | M2 |
+| 7 January 2027 | M3 |
+| 11 January 2027 | M4 |
+| 14 January 2027 | M5, including the rehearsal |
+| **Saturday 16 January 2027** | Event |
 
-This is tight. Tasks wait for the owner's review, so quick reviews matter most. If time runs short, stop and ask the owner what to postpone; every task below covers an agreed requirement. Do not skip tests for M3, `T19` or the rehearsal. Moving the event is safer than launching without them.
+The event moved from 1 January because 16 tasks were left. Tasks wait for the owner's review, so quick reviews matter most. If time runs short, stop and ask the owner what to postpone; every task below covers an agreed requirement. Do not skip tests for M3, `T19` or the rehearsal. Moving the event is safer than launching without them.
 
 ## Owner's setup
 
