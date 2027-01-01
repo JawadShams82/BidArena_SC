@@ -3,11 +3,13 @@ import { notFound } from "next/navigation";
 import { AppHeader } from "@/components/app-header";
 import { Card } from "@/components/ui/card";
 import { StatusPill } from "@/components/ui/status-pill";
+import { sportLabel } from "@/lib/auction/settings";
 import { requireRole } from "@/lib/auth/profile";
 import { createClient } from "@/lib/supabase/server";
 import { renameAuction, updateSettings } from "../../actions";
 import { SettingsForm } from "../../settings-form";
 import { Managers } from "./managers";
+import { Players } from "./players";
 import { Teams } from "./teams";
 
 export const metadata: Metadata = { title: "Setup | BidArena_SC" };
@@ -18,9 +20,12 @@ export default async function SetupPage(props: PageProps<"/admin/auctions/[id]/s
   const supabase = await createClient();
   const { data: auction, error } = await supabase
     .from("auctions")
-    .select("*, teams (id, name, manager_id)")
+    .select(
+      "*, teams (id, name, manager_id), players (id, name, department, photo_path, base_price)",
+    )
     .eq("id", id)
     .order("name", { referencedTable: "teams" })
+    .order("name", { referencedTable: "players" })
     .maybeSingle();
   // 22P02: the address does not hold a real id.
   if (error && error.code !== "22P02")
@@ -78,6 +83,13 @@ export default async function SetupPage(props: PageProps<"/admin/auctions/[id]/s
         </Card>
         <Card title="Managers">
           <Managers managers={managers} />
+        </Card>
+        <Card title={`${sportLabel[auction.sport]} players`}>
+          <Players
+            auctionId={auction.id}
+            players={auction.players}
+            lowestBasePrice={auction.min_base_price}
+          />
         </Card>
       </main>
     </>

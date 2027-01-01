@@ -201,7 +201,7 @@ The two admin routes verify the caller's admin role before using the secret key.
 - A login without a `profiles` row has no role and can open nothing.
 - `Assumption:` passwords set by the admin have 8 to 72 characters. A manager account works in every auction, and is linked to a team in each one.
 - Every admin and manager page and action first calls `requireRole` in `src/lib/auth/profile.ts`, which reads the role from the database. Hiding a link is never the protection.
-- Player photos: publicly readable bucket, admin-only upload, JPEG/PNG/WebP, 2 MB maximum.
+- Player photos: publicly readable bucket, admin-only upload, JPEG/PNG/WebP, 2 MB maximum. The admin's browser first redraws each photo as a JPEG of at most 1000 px, which also removes hidden details such as where it was taken. Replacing or removing a photo deletes the old file.
 
 | Variable | Where |
 |---|---|
