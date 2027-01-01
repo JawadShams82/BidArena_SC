@@ -19,7 +19,7 @@ type AppHeaderProps = {
 
 /** The menu for logged-in people. Spectators see no menu (DESIGN.md section 7). */
 export function AppHeader({ name, role, auction }: AppHeaderProps) {
-  const link = "inline-flex min-h-11 items-center text-violet underline";
+  const link = "inline-flex min-h-11 min-w-11 items-center text-violet underline";
 
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-border bg-surface px-4 py-2 md:px-6">

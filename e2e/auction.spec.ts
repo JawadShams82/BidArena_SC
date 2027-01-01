@@ -1,25 +1,6 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+import { laptop, open, phone } from "./open";
 import { createSampleAuction } from "./sample-auction";
-
-const phone = { width: 360, height: 640 };
-const laptop = { width: 1366, height: 768 };
-
-type Account = { email: string; password: string };
-
-/** A separate browser for one person, opened on the home page or logged in. */
-async function open(browser: Browser, viewport: typeof phone, account?: Account) {
-  const page = await (await browser.newContext({ viewport })).newPage();
-  if (!account) {
-    await page.goto("/");
-    return page;
-  }
-  await page.goto("/login");
-  await page.getByLabel("Email").fill(account.email);
-  await page.getByLabel("Password").fill(account.password);
-  await page.getByRole("button", { name: "Log in" }).click();
-  await expect(page.getByRole("button", { name: "Log out" })).toBeVisible();
-  return page;
-}
 
 // One auction from Start to End. After each step all four screens must agree.
 test("an admin, two managers and a spectator go through an auction", async ({

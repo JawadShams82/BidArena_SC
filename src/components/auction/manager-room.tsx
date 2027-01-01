@@ -74,7 +74,10 @@ export function ManagerRoomView(props: ManagerRoomViewProps) {
               />
               <Timer state={state} lot={lot} clock={clock} />
               {team && (
-                <div className="max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:border-t max-md:border-border max-md:bg-surface max-md:px-4 max-md:py-2">
+                <div
+                  data-bottom-bar
+                  className="max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:border-t max-md:border-border max-md:bg-surface max-md:px-4 max-md:py-2"
+                >
                   <BidButton
                     key={lot.id}
                     state={state}
