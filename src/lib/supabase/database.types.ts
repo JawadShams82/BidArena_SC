@@ -190,6 +190,22 @@ isOneToOne: false
 "is_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"last_action":
+{ Args: { "auction_id": string }; Returns: {
+              "auction_id": string,
+"bid_id": string | null,
+"created_at": string,
+"id": number,
+"lot_id": string,
+"type": Database["public"]['Enums']["action_type"],
+"undone_at": string | null
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "actions"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "lock_auction_as_admin":
 { Args: { "auction_id": string }; Returns: {
               "budget": number,
@@ -262,7 +278,10 @@ isOneToOne: false
         to: "auctions"
         isOneToOne: true
         isSetofReturn: false
-      } }
+      } },
+"undo_last_action":
+{ Args: { "action_id": number,"auction_id": string }; Returns: undefined
+                           }
           }
           Enums: {
             "action_type": "open_lot"|"bid"|"close_bidding"|"mark_sold"|"mark_unsold","auction_status": "draft"|"live"|"paused"|"ended","lot_status": "open"|"sold"|"unsold"|"cancelled","sport": "football"|"cricket","user_role": "admin"|"manager"

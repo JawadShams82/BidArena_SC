@@ -152,23 +152,25 @@ Undo takes the newest `actions` row that is not yet undone and reverses it.
 
 If the auction is paused, the 15 seconds are stored and start on Resume. Undo is unavailable in `draft` and `ended`.
 
+`Assumption:` the Undo button sends the id of the action it names. If a new bid arrives first, or the button is pressed twice, the answer is `UNDO_CHANGED` and nothing is undone.
+
 ## 6. API design
 
 ### Database functions
 
 | Function | Caller | Purpose |
 |---|---|---|
-| `get_auction_state(auction_id)` | Anyone | Full state for a non-draft auction: open lot, its bids and next bid, teams, budgets, max bids, squads, `server_now`. A draft gives `null` |
+| `get_auction_state(auction_id)` | Anyone | Full state for a non-draft auction: open lot, its bids and next bid, the last action for Undo, teams, budgets, max bids, squads, `server_now`. A draft gives `null` |
 | `place_bid(lot_id, amount)` | Manager | Accepts only the exact next bid, so a stale screen cannot overbid |
 | `start_auction`, `pause_auction`, `resume_auction`, `end_auction` | Admin | R10 |
 | `open_lot(auction_id, player_id)` | Admin | R11 |
 | `set_increment(auction_id, amount)`, `close_bidding(lot_id)` | Admin | R12 |
 | `mark_sold(lot_id)`, `mark_unsold(lot_id)` | Admin | R13 |
-| `undo_last_action(auction_id)` | Admin | R14; allowed while live or paused |
+| `undo_last_action(auction_id, action_id)` | Admin | R14; allowed while live or paused. Refused if `action_id` is no longer the last action |
 
 The team in `place_bid` comes from the logged-in user, never from the request. Except for `undo_last_action`, lot actions and `place_bid` require status `live`. `Assumption:` `set_increment` also works while paused.
 
-Error codes: `FORBIDDEN`, `NOT_LIVE`, `BIDDING_CLOSED`, `OUTBID`, `ALREADY_HIGHEST`, `OVER_MAX_BID`, `SQUAD_FULL`, `LOT_ALREADY_OPEN`, `PLAYER_UNAVAILABLE`, `DECISION_NOT_READY`, `NO_BIDS`, `NOTHING_TO_UNDO`, `AUCTION_ALREADY_ACTIVE`, `SETUP_INVALID`, `ALREADY_STARTED`, `NOT_PAUSED`, `NOT_FOUND`, `INCREMENT_INVALID`, `ALREADY_DECIDED`.
+Error codes: `FORBIDDEN`, `NOT_LIVE`, `BIDDING_CLOSED`, `OUTBID`, `ALREADY_HIGHEST`, `OVER_MAX_BID`, `SQUAD_FULL`, `LOT_ALREADY_OPEN`, `PLAYER_UNAVAILABLE`, `DECISION_NOT_READY`, `NO_BIDS`, `NOTHING_TO_UNDO`, `AUCTION_ALREADY_ACTIVE`, `SETUP_INVALID`, `ALREADY_STARTED`, `NOT_PAUSED`, `NOT_FOUND`, `INCREMENT_INVALID`, `ALREADY_DECIDED`, `UNDO_CHANGED`.
 
 `SETUP_INVALID` lists every problem in the error's details, as JSON: `TOO_FEW_TEAMS`, `TEAMS_WITHOUT_MANAGER` (with the team names), `TOO_FEW_PLAYERS` and `BUDGET_TOO_LOW` (with the numbers `needed` and `found`).
 

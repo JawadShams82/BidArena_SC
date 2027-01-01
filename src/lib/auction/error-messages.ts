@@ -27,6 +27,9 @@ const messages = {
   DECISION_NOT_READY: "Wait until bidding has closed.",
   ALREADY_DECIDED: "This player already has a result.",
   NO_BIDS: "Nobody has bid, so this player cannot be sold.",
+  NOTHING_TO_UNDO: "There is nothing to undo.",
+  UNDO_CHANGED:
+    "Something else has just happened. Check what Undo will reverse, then try again.",
   NOT_FOUND: "This no longer exists. Refresh the page.",
   MANAGER_HAS_TEAM: "This manager already has a team in this auction.",
   NAME_MISSING: "Enter the manager's name.",
