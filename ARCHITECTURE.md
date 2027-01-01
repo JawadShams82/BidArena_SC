@@ -62,12 +62,12 @@ src/
     admin/auctions/[id]/setup/       settings, teams, managers, players
     admin/auctions/[id]/control/     live control (R10-R14)
     api/                             routes listed in section 6
-    design/                          every base component, for review; not on the live site
+    design/                          every base component and live room state, for review; not on the live site
   components/ui/                     base components from DESIGN.md
   components/auction/                player card, timer, bid panel, team list
   lib/auction/                       state hook, clock, error messages
   lib/auth/                          role check for every protected page, login and logout
-  lib/supabase/                      browser, server and admin clients
+  lib/supabase/                      browser, server, public (visitor) and admin clients
 supabase/
   migrations/
   tests/                             pgTAP
