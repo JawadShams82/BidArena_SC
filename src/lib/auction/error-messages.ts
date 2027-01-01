@@ -15,6 +15,7 @@ const messages = {
   AUCTION_ALREADY_ACTIVE:
     "Another auction is live or paused. End it before starting this one.",
   NOT_LIVE: "The auction is not live.",
+  NO_PLAYER: "Choose a player first.",
   PAUSED: "The auction is paused.",
   DISCONNECTED: "Connection lost. You can bid when it returns.",
   NOT_PAUSED: "The auction is not paused.",

@@ -134,3 +134,55 @@ export const managerScenarios = {
 } satisfies Record<string, AuctionState>;
 
 export type ManagerScenario = keyof typeof managerScenarios;
+
+const player = (id: string, name: string, base_price = 500) => ({
+  id,
+  name,
+  department: "Physics",
+  base_price,
+});
+
+/** Everyone in the auction: the player on offer, the squads and a few more. */
+export const samplePlayers = [
+  player(lot.player.id, lot.player.name, lot.player.base_price),
+  ...running.teams.flatMap(({ squad }) => squad.map(({ id, name }) => player(id, name))),
+  player("p1", "Example Goalkeeper", 800),
+  player("p2", "Example Playmaker", 1200),
+  player("p3", "Example Sweeper"),
+  player("p4", "Trial Winger"),
+].sort((a, b) => a.name.localeCompare(b.name));
+
+/** The same auction, with the action that Undo would reverse. */
+const after = (
+  type: NonNullable<AuctionState["last_action"]>["type"],
+  state: AuctionState,
+): AuctionState => ({
+  ...state,
+  last_action: {
+    id: 7,
+    type,
+    player: lot.player.name,
+    team: type === "open_lot" ? null : "Example Tigers",
+    amount: type === "open_lot" ? null : 1600,
+  },
+});
+const noBids = scenarios["No bids yet"];
+
+export const adminScenarios = {
+  "Not started": null,
+  "Waiting for the first player": scenarios["Waiting for the first player"],
+  "No bids yet": after("open_lot", noBids),
+  "Bidding": after("bid", running),
+  "Decision": after("close_bidding", scenarios["Bidding closed"]),
+  "Decision without a bid": after("open_lot", {
+    ...noBids,
+    lot: { ...noBids.lot, ends_at: inSeconds(-1) },
+  }),
+  "Paused": after("bid", scenarios["Paused"]),
+  "Sold": scenarios["Sold"],
+  "Unsold": scenarios["Unsold"],
+  "Paused between players": scenarios["Paused between players"],
+  "Ended": scenarios["Ended"],
+} satisfies Record<string, AuctionState | null>;
+
+export type AdminScenario = keyof typeof adminScenarios;

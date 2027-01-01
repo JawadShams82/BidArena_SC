@@ -48,7 +48,15 @@ export default async function AdminPage() {
                     {sportLabel[auction.sport]}
                   </p>
                 </div>
-                <StatusPill status={auction.status} />
+                <div className="flex items-center gap-4">
+                  <StatusPill status={auction.status} />
+                  <Link
+                    href={`/admin/auctions/${auction.id}/control`}
+                    className="inline-flex min-h-11 items-center text-violet underline"
+                  >
+                    Control<span className="sr-only"> {auction.name}</span>
+                  </Link>
+                </div>
               </li>
             ))}
           </ul>
