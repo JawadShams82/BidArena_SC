@@ -19,6 +19,9 @@ const messages = {
   PASSWORD_WEAK: "This password is too easy to guess. Choose another.",
   NOT_LOGGED_IN: "Your login has ended. Log in again.",
   FORBIDDEN: "Your account is not allowed to do this.",
+  PHOTO_TYPE: "Choose a JPEG, PNG or WebP photo.",
+  PHOTO_TOO_LARGE: "This photo is over 2 MB. Choose a smaller one.",
+  PHOTO_FAILED: "The photo could not be saved. Try again.",
   NO_ROLE: "This account is not set up yet. Ask the admin for help.",
 };
 

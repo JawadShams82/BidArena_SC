@@ -37,6 +37,18 @@ export function readInput(form: FormData): SettingsInput {
   };
 }
 
+/** Reads points or a count. All of them are whole numbers above 0 (R22). */
+export function parsePositive(text: string) {
+  // "10,000" is how the app itself writes points.
+  const digits = text.trim().replaceAll(",", "");
+  const value = Number(digits);
+  if (!/^\d+$/.test(digits) || value < 1)
+    return { value, error: "Enter a whole number above 0." };
+  if (value > 999_999_999)
+    return { value, error: "Enter a number below 1,000,000,000." };
+  return { value };
+}
+
 /**
  * Turns the form into settings, or says what is wrong with each field. The
  * database has the same limits and the final word; this only explains them.
@@ -48,13 +60,9 @@ export function parseSettings(
   const numbers = {} as Record<(typeof numberFields)[number], number>;
 
   for (const field of numberFields) {
-    // "10,000" is how the app itself writes points.
-    const digits = input[field].replaceAll(",", "");
-    numbers[field] = Number(digits);
-    if (!/^\d+$/.test(digits) || numbers[field] < 1)
-      errors[field] = "Enter a whole number above 0.";
-    else if (numbers[field] > 999_999_999)
-      errors[field] = "Enter a number below 1,000,000,000.";
+    const { value, error } = parsePositive(input[field]);
+    numbers[field] = value;
+    if (error) errors[field] = error;
   }
   if (!errors.min_squad && !errors.max_squad && numbers.max_squad < numbers.min_squad)
     errors.max_squad = "This cannot be smaller than the minimum squad.";
