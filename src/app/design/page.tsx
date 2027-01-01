@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -31,6 +32,9 @@ export default function DesignPage() {
   return (
     <main className="mx-auto flex max-w-300 flex-col gap-6 p-4 md:p-6">
       <h1 className="type-h1">Design check</h1>
+      <Link href="/design/live-room" className="self-start text-violet underline">
+        Live room in every state
+      </Link>
 
       <Card title="Buttons">
         <div className="flex flex-wrap items-start gap-4">
