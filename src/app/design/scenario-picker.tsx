@@ -1,15 +1,15 @@
 import { useState, type ReactNode } from "react";
 import { SelectField } from "@/components/ui/form-field";
 import type { Connection } from "@/lib/auction/follow-auction";
-import type { AuctionState } from "@/lib/auction/state";
 
-type ScenarioPickerProps = {
-  scenarios: Record<string, AuctionState>;
-  children: (state: AuctionState, connection: Connection) => ReactNode;
+type ScenarioPickerProps<State> = {
+  scenarios: Record<string, State>;
+  children: (state: State, connection: Connection) => ReactNode;
 };
 
 /** Chooses which state of an auction screen to show on a review page. */
-export function ScenarioPicker({ scenarios, children }: ScenarioPickerProps) {
+export function ScenarioPicker<State>(props: ScenarioPickerProps<State>) {
+  const { scenarios, children } = props;
   const names = Object.keys(scenarios);
   const [name, setName] = useState(names[0]);
   const [lost, setLost] = useState(false);

@@ -41,6 +41,12 @@ export default function DesignPage() {
       >
         Manager screen in every state
       </Link>
+      <Link
+        href="/design/control-room"
+        className="self-start text-violet underline"
+      >
+        Admin control screen in every state
+      </Link>
 
       <Card title="Buttons">
         <div className="flex flex-wrap items-start gap-4">

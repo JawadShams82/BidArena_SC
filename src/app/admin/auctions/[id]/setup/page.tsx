@@ -47,7 +47,7 @@ export default async function SetupPage(props: PageProps<"/admin/auctions/[id]/s
       <AppHeader
         name={profile.display_name}
         role={profile.role}
-        setupAuctionId={auction.id}
+        auction={{ id: auction.id, page: "setup" }}
       />
       <main className="mx-auto flex max-w-240 flex-col gap-6 p-4 md:p-6">
         <div className="flex flex-wrap items-center justify-between gap-4">

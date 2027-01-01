@@ -11,6 +11,8 @@ type ButtonProps = Omit<
   size?: keyof typeof sizes;
   /** Turns the button off and shows why. There is no way to disable it silently. */
   disabledReason?: string;
+  /** The id of a text that already shows the reason, for buttons that share one. */
+  reasonShownIn?: string;
   /** Set while a request is being sent. Further presses are ignored. */
   pending?: boolean;
   pendingLabel?: string;
@@ -20,6 +22,7 @@ export function Button({
   variant = "secondary",
   size = "default",
   disabledReason,
+  reasonShownIn,
   pending = false,
   pendingLabel = "Sending…",
   type = "button",
@@ -29,7 +32,8 @@ export function Button({
   "aria-describedby": describedBy,
   ...props
 }: ButtonProps) {
-  const reasonId = useId();
+  const ownReasonId = useId();
+  const reasonId = reasonShownIn ?? ownReasonId;
   const blocked = pending || Boolean(disabledReason);
 
   // aria-disabled keeps the button reachable by keyboard, so the reason can be
@@ -63,7 +67,7 @@ export function Button({
       >
         {pending ? pendingLabel : children}
       </button>
-      {disabledReason && (
+      {disabledReason && !reasonShownIn && (
         <span id={reasonId} className="type-label text-text-muted">
           {disabledReason}
         </span>
