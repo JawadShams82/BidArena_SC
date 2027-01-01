@@ -67,7 +67,9 @@ select bag_eq(
      ('anon get_auction_state'),
      ('authenticated get_auction_state'), ('authenticated is_admin'),
      ('authenticated start_auction'), ('authenticated pause_auction'),
-     ('authenticated resume_auction'), ('authenticated end_auction') $$,
+     ('authenticated resume_auction'), ('authenticated end_auction'),
+     ('authenticated open_lot'), ('authenticated set_increment'),
+     ('authenticated close_bidding') $$,
   'only the expected functions can be called'
 );
 

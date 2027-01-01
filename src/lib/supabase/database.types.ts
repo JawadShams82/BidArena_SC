@@ -175,7 +175,10 @@ isOneToOne: false
             [_ in never]: never
           }
           Functions: {
-            "end_auction":
+            "close_bidding":
+{ Args: { "lot_id": string }; Returns: undefined
+                           },
+"end_auction":
 { Args: { "auction_id": string }; Returns: undefined
                            },
 "get_auction_state":
@@ -203,11 +206,17 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"open_lot":
+{ Args: { "auction_id": string,"player_id": string }; Returns: string
+                           },
 "pause_auction":
 { Args: { "auction_id": string }; Returns: undefined
                            },
 "resume_auction":
 { Args: { "auction_id": string }; Returns: undefined
+                           },
+"set_increment":
+{ Args: { "amount": number,"auction_id": string }; Returns: undefined
                            },
 "setup_problems":
 { Args: { "auction_id": string }; Returns: Json
