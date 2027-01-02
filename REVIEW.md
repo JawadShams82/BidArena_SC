@@ -1,6 +1,6 @@
 # BidArena_SC: PR Review Checklist
 
-For the reviewer. Skip a line only if the PR does not touch that area. Reviewing with AI help is fine, but the owner makes the final decision and merges.
+For the reviewer. Skip a line only if the PR does not touch that area. Reviewing with AI help is fine, but the owner makes the final decision, approves and merges.
 
 ## Quick check for every PR
 
@@ -55,6 +55,7 @@ For the reviewer. Skip a line only if the PR does not touch that area. Reviewing
 
 ## Result
 
-- **Merge** on the GitHub website when every relevant line passes. With one account, GitHub's Approve button is not available.
-- **Do not merge; comment on the PR and ask Claude Code for a fix** after any failure in the quick check, Correctness or Security.
+- **Approve, then merge** on the GitHub website when every relevant line passes: **Files changed**, **Review changes**, **Approve**, **Submit review**, then merge.
+- **Do not approve or merge; choose Request changes and say what is wrong** after any failure in the quick check, Correctness or Security.
+- The contributor's Claude Code fixes it with new commits on the same PR. Review those, then approve.
 - Small improvements outside the issue become new issues.

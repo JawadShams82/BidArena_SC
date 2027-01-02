@@ -50,6 +50,8 @@ Created in T01 unless marked. Correct this list if a command changes.
 - Write tests in the same PR as the behaviour.
 - Never commit secrets or real student data. Ask the owner to enter secrets directly in GitHub or Vercel.
 
-## Working with the owner
+## Working with people
 
-The owner builds with AI help. Explain decisions and manual steps in simple words, one step at a time. After opening a PR, say what to test, then stop and wait.
+The contributor does the remaining work with their own Claude Code and GitHub account. The owner (`JawadShams82`) reviews, approves and merges. Before the first commit, check with `gh auth status` and `git config user.email` that the contributor's account is used.
+
+Both build with AI help. Explain decisions and manual steps in simple words, one step at a time. After opening a PR, say in it what the owner should test, then stop and wait.
