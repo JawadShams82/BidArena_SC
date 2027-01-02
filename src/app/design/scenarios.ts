@@ -40,6 +40,8 @@ const running: AuctionState = {
     max_squad: 4,
     min_base_price: 500,
     increment: 100,
+    higher_from: [],
+    higher_increments: [],
     version: 1,
   },
   lot: {

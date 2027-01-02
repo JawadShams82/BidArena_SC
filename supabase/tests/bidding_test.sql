@@ -15,10 +15,11 @@ insert into public.profiles (id, display_name, role)
 
 delete from public.auctions;
 insert into public.auctions
-  (id, name, sport, budget, min_squad, max_squad, min_base_price, increment)
+  (id, name, sport, budget, min_squad, max_squad, min_base_price, increment,
+   higher_from, higher_increments)
 values
-  ('a0000000-0000-4000-8000-000000000001', 'One', 'football', 10000, 5, 6, 500, 100),
-  ('a0000000-0000-4000-8000-000000000002', 'Two', 'cricket', 10000, 5, 6, 500, 100);
+  ('a0000000-0000-4000-8000-000000000001', 'One', 'football', 10000, 5, 6, 500, 100, '{800}', '{250}'),
+  ('a0000000-0000-4000-8000-000000000002', 'Two', 'cricket', 10000, 5, 6, 500, 100, '{}', '{}');
 insert into public.teams (auction_id, name, manager_id) values
   ('a0000000-0000-4000-8000-000000000001', 'Team A', '00000000-0000-4000-8000-00000000000a'),
   ('a0000000-0000-4000-8000-000000000001', 'Team B', '00000000-0000-4000-8000-00000000000b'),
@@ -95,12 +96,11 @@ select is(pg_temp.bid('a', 1, 800), 'ALREADY_HIGHEST', 'the highest bidder canno
 select is(pg_temp.bid('b', 1, 700), 'OUTBID', 'the same amount again is refused');
 select is(pg_temp.bid('b', 1, 900), 'OUTBID', 'a step cannot be skipped');
 select is(pg_temp.bid('b', 1, 800), 'accepted', 'the next bid adds the increment');
-update public.auctions set increment = 250 where name = 'One';
 select is(
   public.get_auction_state(pg_temp.id('a', 1)) #> '{lot,next_bid}', '1050'::jsonb,
-  'the state shows the next bid with a new increment'
+  'the state shows the next bid with the increment of the level reached'
 );
-select is(pg_temp.bid('a', 1, 900), 'OUTBID', 'the old increment no longer works');
+select is(pg_temp.bid('a', 1, 900), 'OUTBID', 'the lower increment no longer works');
 select is(pg_temp.bid('a', 1, 1050), 'accepted', 'a team can bid again after being outbid');
 select results_eq(
   $$ select t.name, b.amount, l.current_bid_id = b.id, a.type::text
@@ -118,7 +118,7 @@ select pg_temp.offer(2, 500, 15.5);
 select pg_temp.bid('a', 2, 500);
 select ok(pg_temp.seconds_left(2) between 15 and 15.5, 'a bid above 15 seconds does not add time');
 update public.lots set ends_at = clock_timestamp() + interval '5 seconds' where status = 'open';
-select pg_temp.bid('b', 2, 750);
+select pg_temp.bid('b', 2, 600);
 select ok(pg_temp.seconds_left(2) between 14.5 and 15, 'a late bid sets the timer to 15 seconds');
 update public.lots set ends_at = clock_timestamp() where status = 'open';
 select is(pg_temp.bid('a', 2, 1000), 'BIDDING_CLOSED', 'no bid is accepted at zero');

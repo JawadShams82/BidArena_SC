@@ -32,7 +32,7 @@ University sports organisers in Bangladesh need a fair, exciting way to split fo
 | Term | Meaning |
 |---|---|
 | **Lot** | One offering of one player for bidding |
-| **Increment** | The amount added to the current bid to get the next bid |
+| **Increment** | The amount added to the current bid to get the next bid. It depends on the current bid (R12) |
 | **Decision** | The state after bidding stops, when the admin chooses Sold or Unsold |
 | **Points** | The virtual currency, shown as `pts` |
 
@@ -92,8 +92,9 @@ R1-R16 come from the original brief. R17-R29 are rules agreed afterwards.
 - `Assumption:` an unsold player can be selected again later in the same auction.
 
 **R12. Bid control.** The admin controls how bidding runs.
-- `Assumption:` "bid control" means changing the increment during the auction and closing bidding early. A wrong bid is removed with Undo (R14).
-- A new increment applies from the next bid.
+- `Assumption:` "bid control" means setting the increments before the auction and closing bidding early. A wrong bid is removed with Undo (R14).
+- The admin sets one increment, and can add higher levels that each start at a chosen bid. The current bid decides which increment is used, for example 5 below 50 and 10 from 50.
+- Increments cannot change after the auction starts.
 
 **R13. Sold or unsold.** The admin records the result of each lot.
 - Both actions are available only in the Decision state. Sold needs at least one bid.
@@ -104,7 +105,7 @@ R1-R16 come from the original brief. R17-R29 are rules agreed afterwards.
 - Undo covers: player selected, bid, bidding closed early, Sold, Unsold.
 - The button names what it will undo, for example "Undo: Sold to Team A".
 - Budgets, squads and the current bid return to their earlier values on every screen.
-- `Assumption:` pressing Undo again steps back one more action. Start, Pause, Resume, End and increment changes are not undone; they have their own controls.
+- `Assumption:` pressing Undo again steps back one more action. Start, Pause, Resume and End are not undone; they have their own controls.
 - Timer behaviour after an undo is defined in [ARCHITECTURE.md](ARCHITECTURE.md#undo-rules).
 
 ### Design and delivery

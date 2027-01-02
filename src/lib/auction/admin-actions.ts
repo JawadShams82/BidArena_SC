@@ -8,7 +8,6 @@ import type { AuctionState } from "./state";
 export type AdminAction =
   | { type: "start_auction" | "pause_auction" | "resume_auction" | "end_auction" }
   | { type: "open_lot"; playerId: string }
-  | { type: "set_increment"; amount: number }
   | { type: "close_bidding" | "mark_sold" | "mark_unsold"; lotId: string }
   | { type: "undo_last_action"; actionId: number };
 
@@ -42,8 +41,6 @@ function request(
   switch (action.type) {
     case "open_lot":
       return supabase.rpc("open_lot", { auction_id, player_id: action.playerId });
-    case "set_increment":
-      return supabase.rpc("set_increment", { auction_id, amount: action.amount });
     case "close_bidding":
     case "mark_sold":
     case "mark_unsold":

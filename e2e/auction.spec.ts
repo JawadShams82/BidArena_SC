@@ -27,7 +27,7 @@ test("an admin, two managers and a spectator go through an auction", async ({
         `the bid on ${who}'s screen`,
       ).toHaveText(`Current bid${amount}${team}`),
     );
-  /** The row of one team, for example "9,300 pts" left and "1 of 2" players. */
+  /** The row of one team, for example "9,250 pts" left and "1 of 2" players. */
   const everyoneSeesTeam = (team: string, left: string, squad: string) =>
     onAllScreens(async (page, who) => {
       const row = page
@@ -85,7 +85,7 @@ test("an admin, two managers and a spectator go through an auction", async ({
 
     await press(managerB, "Bid 600 pts");
     await everyoneSeesBid("600 pts", "Team B");
-    await isOff(managerB, "Bid 700 pts");
+    await isOff(managerB, "Bid 750 pts");
   });
 
   await test.step("the admin pauses and resumes", async () => {
@@ -93,7 +93,7 @@ test("an admin, two managers and a spectator go through an auction", async ({
     await onAllScreens((page) =>
       expect(page.getByRole("timer")).toContainText("Paused"),
     );
-    await isOff(managerA, "Bid 700 pts");
+    await isOff(managerA, "Bid 750 pts");
     await press(admin, "Resume");
     await onAllScreens((page) =>
       expect(page.getByRole("timer")).toContainText("Seconds left"),
@@ -106,7 +106,7 @@ test("an admin, two managers and a spectator go through an auction", async ({
     await onAllScreens((page) =>
       expect(page.getByRole("timer")).toContainText("Bidding closed"),
     );
-    await isOff(managerA, "Bid 700 pts");
+    await isOff(managerA, "Bid 750 pts");
 
     await press(admin, "Sold");
     await everyoneSees("Sample Striker to Team B");
@@ -123,19 +123,19 @@ test("an admin, two managers and a spectator go through an auction", async ({
 
   await test.step("bidding opens again and Team A wins the player", async () => {
     await press(admin, "Undo: Bidding closed early");
-    await press(managerA, "Bid 700 pts");
-    await everyoneSeesBid("700 pts", "Team A");
+    await press(managerA, "Bid 750 pts");
+    await everyoneSeesBid("750 pts", "Team A");
     await press(admin, "Close bidding");
     await press(admin, "Sold");
     await everyoneSees("Sample Striker to Team A");
-    await everyoneSeesTeam("Team A", "9,300 pts", "1 of 2");
+    await everyoneSeesTeam("Team A", "9,250 pts", "1 of 2");
     await everyoneSeesTeam("Team B", "10,000 pts", "0 of 2");
   });
 
   await test.step("the winner sees the player in their own squad", async () => {
     await press(managerA, "Squad");
     await expect(managerA.getByRole("region", { name: "Your team" })).toContainText(
-      "Sample Striker700 pts",
+      "Sample Striker750 pts",
     );
     await press(managerA, "Teams");
   });
@@ -156,7 +156,7 @@ test("an admin, two managers and a spectator go through an auction", async ({
     await press(admin, "End auction");
     await admin.getByRole("alertdialog").getByRole("button", { name: "End auction" }).click();
     await everyoneSees("The auction has ended");
-    await everyoneSeesTeam("Team A", "9,300 pts", "1 of 2");
+    await everyoneSeesTeam("Team A", "9,250 pts", "1 of 2");
   });
 
   await test.step("the spectator never had any controls", async () => {

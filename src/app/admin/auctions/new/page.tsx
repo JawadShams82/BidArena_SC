@@ -15,6 +15,7 @@ const empty = {
   max_squad: "",
   min_base_price: "",
   increment: "",
+  levels: [],
 };
 
 export default async function NewAuctionPage() {

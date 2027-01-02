@@ -27,10 +27,6 @@ create function pg_temp.open(player integer) returns text language sql as $$
   select format('select public.open_lot(%L, %L)', 'a0000000-0000-4000-8000-000000000001',
     'c0000000-0000-4000-8000-00000000000' || player);
 $$;
-create function pg_temp.step(amount integer) returns text language sql as $$
-  select format('select public.set_increment(%L, %L)',
-    'a0000000-0000-4000-8000-000000000001', amount);
-$$;
 -- The lot on offer, found without reading the table (admins cannot).
 create function pg_temp.lot() returns uuid language sql as $$
   select (public.get_auction_state('a0000000-0000-4000-8000-000000000001')
@@ -48,19 +44,16 @@ create function pg_temp.version() returns integer language sql as
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-000000000001", "role": "authenticated"}';
 select throws_ok(pg_temp.open(1), 'P0001', 'NOT_LIVE', 'no player can be offered before Start');
-select throws_ok(pg_temp.step(200), 'P0001', 'NOT_LIVE', 'before Start the increment is part of the settings');
 reset role;
 update public.auctions set status = 'live' where name = 'One';
 
 -- Only an admin
 set local role anon;
 select throws_ok(pg_temp.open(1), '42501', null, 'a visitor cannot offer a player');
-select throws_ok(pg_temp.step(200), '42501', null, 'a visitor cannot change the increment');
 select throws_ok($$ select public.close_bidding(null) $$, '42501', null, 'a visitor cannot close bidding');
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-000000000002", "role": "authenticated"}';
 select throws_ok(pg_temp.open(1), 'P0001', 'FORBIDDEN', 'a manager cannot offer a player');
-select throws_ok(pg_temp.step(200), 'P0001', 'FORBIDDEN', 'a manager cannot change the increment');
 
 -- Offering a player
 set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-000000000001", "role": "authenticated"}';
@@ -72,16 +65,9 @@ select is(pg_temp.version(), (select version + 1 from before), 'screens are told
 select ok(pg_temp.seconds_left() between 29 and 30, 'a lot starts at 30 seconds');
 select throws_ok(pg_temp.open(2), 'P0001', 'LOT_ALREADY_OPEN', 'a second open lot is refused');
 
--- Changing the increment
-select lives_ok(pg_temp.step(250), 'the increment can change while a player is on offer');
-select is((select increment from public.auctions where name = 'One'), 250, 'the new increment is saved');
-select throws_ok(pg_temp.step(0), 'P0001', 'INCREMENT_INVALID', 'an increment of 0 is refused');
-select throws_ok(pg_temp.step(null), 'P0001', 'INCREMENT_INVALID', 'an empty increment is refused');
-
 -- While paused
 select public.pause_auction('a0000000-0000-4000-8000-000000000001');
 select throws_ok($$ select public.close_bidding(pg_temp.lot()) $$, 'P0001', 'NOT_LIVE', 'bidding cannot be closed while paused');
-select lives_ok(pg_temp.step(1), 'the increment can change while paused, down to 1');
 select public.resume_auction('a0000000-0000-4000-8000-000000000001');
 
 -- Closing early
@@ -104,7 +90,7 @@ reset role;
 select results_eq(
   'select type::text from public.actions where undone_at is null order by id',
   $$ values ('open_lot'), ('close_bidding') $$,
-  'both steps are in the log for Undo, and refusals and increments are not'
+  'both steps are in the log for Undo, and refusals are not'
 );
 update public.lots set status = 'unsold' where status = 'open';
 set local role authenticated;

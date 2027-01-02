@@ -114,15 +114,9 @@ test("players can be searched, and sold ones cannot be offered", async () => {
   expect(picker.getByText("No player matches this.")).toBeTruthy();
 });
 
-test("a wrong increment is explained and not sent", async () => {
-  const send = show("Bidding");
-  const field = screen.getByLabelText("Points added to each bid");
-  await userEvent.clear(field);
-  await press("Change increment");
-  expect(screen.getByText("Error: Enter a whole number above 0.")).toBeTruthy();
-  await userEvent.type(field, "250");
-  await press("Change increment");
-  expect(send.mock.calls).toEqual([[{ type: "set_increment", amount: 250 }]]);
+test("the increment cannot be changed during the auction", () => {
+  show("Bidding");
+  expect(screen.queryByText(/increment/i)).toBeNull();
 });
 
 test("a second press waits until the screen shows the result of the first", async () => {

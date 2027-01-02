@@ -51,7 +51,6 @@ test.each<[AdminAction, object]>([
   [{ type: "resume_auction" }, { auction_id: "a" }],
   [{ type: "end_auction" }, { auction_id: "a" }],
   [{ type: "open_lot", playerId: "p" }, { auction_id: "a", player_id: "p" }],
-  [{ type: "set_increment", amount: 50 }, { auction_id: "a", amount: 50 }],
   [{ type: "close_bidding", lotId: "l" }, { lot_id: "l" }],
   [{ type: "mark_sold", lotId: "l" }, { lot_id: "l" }],
   [{ type: "mark_unsold", lotId: "l" }, { lot_id: "l" }],
