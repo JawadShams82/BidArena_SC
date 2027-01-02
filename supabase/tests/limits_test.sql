@@ -124,10 +124,10 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub": "00000000-0000-4000-8000-000000000001", "role": "authenticated"}';
 select throws_ok(
   $$ update public.auctions set increment = 200 where name = 'One' $$,
-  'P0001', 'SETUP_LOCKED', 'an admin cannot edit the increment directly after Start'
+  'P0001', 'SETUP_LOCKED', 'an admin cannot change the increment after Start'
 );
 reset role;
-select lives_ok($$ update public.auctions set increment = 200 where name = 'One' $$, 'a database function can change the increment after Start');
+select throws_ok($$ update public.auctions set increment = 200 where name = 'One' $$, 'P0001', 'SETUP_LOCKED', 'nor can a database function');
 
 -- Lots and bids
 insert into public.lots (id, auction_id, player_id, ends_at) values

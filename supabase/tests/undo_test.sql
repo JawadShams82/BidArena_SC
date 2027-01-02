@@ -15,9 +15,10 @@ insert into public.profiles (id, display_name, role) values
 
 delete from public.auctions;
 insert into public.auctions
-  (id, name, sport, budget, min_squad, max_squad, min_base_price, increment)
+  (id, name, sport, budget, min_squad, max_squad, min_base_price, increment,
+   higher_from, higher_increments)
 values
-  ('a0000000-0000-4000-8000-000000000001', 'One', 'football', 10000, 1, 3, 500, 100);
+  ('a0000000-0000-4000-8000-000000000001', 'One', 'football', 10000, 1, 3, 500, 200, '{900}', '{300}');
 insert into public.teams (auction_id, name, manager_id) values
   ('a0000000-0000-4000-8000-000000000001', 'Team A', '00000000-0000-4000-8000-00000000000a'),
   ('a0000000-0000-4000-8000-000000000001', 'Team B', '00000000-0000-4000-8000-00000000000b');
@@ -76,13 +77,12 @@ select throws_ok('select pg_temp.undo()', 'P0001', 'NOTHING_TO_UNDO', 'Start is 
 
 -- While live: one whole sale, undone step by step -------------------------------
 select pg_temp.offer(1), pg_temp.bid('a'), pg_temp.bid('b');
-select public.set_increment('a0000000-0000-4000-8000-000000000001', 200);
 select public.close_bidding(pg_temp.lot());
 create temp table first_lot as select pg_temp.lot() as id;
 select public.mark_sold(pg_temp.lot());
 select is(
   (select s #- '{last_action,id}' -> 'last_action' from pg_temp.state() s),
-  '{"type": "mark_sold", "player": "Player 1", "team": "Team B", "amount": 800}'::jsonb,
+  '{"type": "mark_sold", "player": "Player 1", "team": "Team B", "amount": 900}'::jsonb,
   'the state names what Undo will reverse'
 );
 select pg_temp.act_as('a');
@@ -95,7 +95,7 @@ create temp table before as
 select lives_ok('select pg_temp.undo()', 'a sale can be undone');
 select is(
   pg_temp.screen(),
-  '{"player": "Player 1", "bids": [800, 700], "seconds": 0, "points": [10000, 10000],
+  '{"player": "Player 1", "bids": [900, 700], "seconds": 0, "points": [10000, 10000],
     "squads": [0, 0], "undo": "close_bidding"}'::jsonb,
   'undoing Sold returns to the decision and gives back the points'
 );
@@ -115,12 +115,12 @@ select throws_ok(
 select pg_temp.undo();
 select is(
   pg_temp.screen(),
-  '{"player": "Player 1", "bids": [800, 700], "seconds": 15, "points": [10000, 10000],
+  '{"player": "Player 1", "bids": [900, 700], "seconds": 15, "points": [10000, 10000],
     "squads": [0, 0], "undo": "bid"}'::jsonb,
   'undoing an early close reopens bidding for 15 seconds'
 );
 select is(
-  pg_temp.state() #> '{auction,increment}', '200'::jsonb, 'an increment change is not undone'
+  pg_temp.state() #> '{lot,next_bid}', '1200'::jsonb, 'the next bid is in the higher level'
 );
 select pg_temp.undo();
 select is(
@@ -129,7 +129,7 @@ select is(
     "squads": [0, 0], "undo": "bid"}'::jsonb,
   'undoing a bid makes the earlier one current, with 15 seconds'
 );
-select is(pg_temp.state() #> '{lot,next_bid}', '900'::jsonb, 'the next bid follows the earlier bid');
+select is(pg_temp.state() #> '{lot,next_bid}', '900'::jsonb, 'the next bid follows the earlier bid, in the lower level');
 select pg_temp.undo();
 select is(
   pg_temp.screen(),

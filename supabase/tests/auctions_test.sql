@@ -8,7 +8,7 @@ select has_table('public', 'auctions', 'auctions table exists');
 select columns_are(
   'public', 'auctions',
   array['id', 'name', 'sport', 'status', 'budget', 'min_squad', 'max_squad',
-        'min_base_price', 'increment', 'version'],
+        'min_base_price', 'increment', 'higher_from', 'higher_increments', 'version'],
   'auctions has the columns in ARCHITECTURE.md'
 );
 

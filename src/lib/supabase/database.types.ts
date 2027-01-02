@@ -39,14 +39,14 @@ isOneToOne: false
                   ]
                 },"auctions": {
                   Row: {
-                    "budget": number,"id": string,"increment": number,"max_squad": number,"min_base_price": number,"min_squad": number,"name": string,"sport": Database["public"]['Enums']["sport"],"status": Database["public"]['Enums']["auction_status"],"version": number
+                    "budget": number,"higher_from": (number)[],"higher_increments": (number)[],"id": string,"increment": number,"max_squad": number,"min_base_price": number,"min_squad": number,"name": string,"sport": Database["public"]['Enums']["sport"],"status": Database["public"]['Enums']["auction_status"],"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "budget": number,"id"?: string,"increment": number,"max_squad": number,"min_base_price": number,"min_squad": number,"name": string,"sport": Database["public"]['Enums']["sport"],"status"?: Database["public"]['Enums']["auction_status"],"version"?: number
+                    "budget": number,"higher_from"?: (number)[],"higher_increments"?: (number)[],"id"?: string,"increment": number,"max_squad": number,"min_base_price": number,"min_squad": number,"name": string,"sport": Database["public"]['Enums']["sport"],"status"?: Database["public"]['Enums']["auction_status"],"version"?: number
                   }
                   Update: {
-                    "budget"?: number,"id"?: string,"increment"?: number,"max_squad"?: number,"min_base_price"?: number,"min_squad"?: number,"name"?: string,"sport"?: Database["public"]['Enums']["sport"],"status"?: Database["public"]['Enums']["auction_status"],"version"?: number
+                    "budget"?: number,"higher_from"?: (number)[],"higher_increments"?: (number)[],"id"?: string,"increment"?: number,"max_squad"?: number,"min_base_price"?: number,"min_squad"?: number,"name"?: string,"sport"?: Database["public"]['Enums']["sport"],"status"?: Database["public"]['Enums']["auction_status"],"version"?: number
                   }
                   Relationships: [
                     
@@ -209,6 +209,8 @@ isOneToOne: false
 "lock_auction_as_admin":
 { Args: { "auction_id": string }; Returns: {
               "budget": number,
+"higher_from": (number)[],
+"higher_increments": (number)[],
 "id": string,
 "increment": number,
 "max_squad": number,
@@ -246,9 +248,6 @@ isOneToOne: false
 "resume_auction":
 { Args: { "auction_id": string }; Returns: undefined
                            },
-"set_increment":
-{ Args: { "amount": number,"auction_id": string }; Returns: undefined
-                           },
 "setup_problems":
 { Args: { "auction_id": string }; Returns: Json
                            },
@@ -263,6 +262,8 @@ isOneToOne: false
 "touch_auction":
 { Args: { "auction_id": string }; Returns: {
               "budget": number,
+"higher_from": (number)[],
+"higher_increments": (number)[],
 "id": string,
 "increment": number,
 "max_squad": number,
