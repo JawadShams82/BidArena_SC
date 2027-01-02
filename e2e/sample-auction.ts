@@ -56,6 +56,8 @@ export async function createSampleAuction() {
         max_squad: 2,
         min_base_price: 500,
         increment: 100,
+        higher_from: [600],
+        higher_increments: [150],
       })
       .select("id")
       .single(),
