@@ -230,7 +230,7 @@ flowchart LR
   PR --> T[test]
   PR --> B[build]
   PR --> V[Vercel preview]
-  L --> G{All pass and owner reviewed?}
+  L --> G{All pass and owner approved?}
   T --> G
   B --> G
   G -->|owner merges| M[main]
