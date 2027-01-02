@@ -93,7 +93,7 @@ erDiagram
 | Table | Main columns | Rules |
 |---|---|---|
 | `profiles` | id (auth user), display_name, role (`admin`, `manager`) | Role is never editable by its owner |
-| `auctions` | id, name, sport (`football`, `cricket`), status (`draft`, `live`, `paused`, `ended`), budget, min_squad, max_squad, min_base_price, increment, version | At most one row is `live` or `paused` (R21) |
+| `auctions` | id, name, sport (`football`, `cricket`), status (`draft`, `live`, `paused`, `ended`), budget, min_squad, max_squad, min_base_price, increment, higher_from, higher_increments, version | At most one row is `live` or `paused` (R21) |
 | `teams` | id, auction_id, name, manager_id | A manager has at most one team per auction |
 | `players` | id, auction_id, name, department, photo_path, base_price, position, player_type | Position and type are optional; base_price >= the auction's min_base_price |
 | `lots` | id, auction_id, player_id, status (`open`, `sold`, `unsold`, `cancelled`), ends_at, remaining_ms, current_bid_id | One `open` lot per auction; one `sold` lot per player |
@@ -139,6 +139,22 @@ Example: budget 10,000, minimum squad 5, lowest base price 500. A team owns 2 pl
 
 This guarantees points for the lowest base price, not for more expensive players. The admin should offer enough low-priced players.
 
+### Increment rule (R12)
+
+`increment` is used from the lowest base price. `higher_from` and `higher_increments` are two lists of the same length: once the current bid reaches `higher_from[n]`, `higher_increments[n]` is used instead. Each level must start above the one before it, and the first above the lowest base price, so there are no gaps or overlaps.
+
+The levels planned for 16 January, with a lowest base price of 20:
+
+| Current bid | Increment | Stored in |
+|---|---|---|
+| 20-49 | 5 | `increment` |
+| 50-149 | 10 | `higher_from` 50, `higher_increments` 10 |
+| 150-349 | 30 | 150 and 30 |
+| 350-499 | 50 | 350 and 50 |
+| 500 or more | 100 | 500 and 100 |
+
+The first bid is the player's base price. The next bid is always calculated from the current bid, so an undo needs nothing extra.
+
 ### Undo rules
 
 Undo takes the newest `actions` row that is not yet undone and reverses it.
@@ -164,13 +180,13 @@ If the auction is paused, the 15 seconds are stored and start on Resume. Undo is
 | `place_bid(lot_id, amount)` | Manager | Accepts only the exact next bid, so a stale screen cannot overbid |
 | `start_auction`, `pause_auction`, `resume_auction`, `end_auction` | Admin | R10 |
 | `open_lot(auction_id, player_id)` | Admin | R11 |
-| `set_increment(auction_id, amount)`, `close_bidding(lot_id)` | Admin | R12 |
+| `close_bidding(lot_id)` | Admin | R12 |
 | `mark_sold(lot_id)`, `mark_unsold(lot_id)` | Admin | R13 |
 | `undo_last_action(auction_id, action_id)` | Admin | R14; allowed while live or paused. Refused if `action_id` is no longer the last action |
 
-The team in `place_bid` comes from the logged-in user, never from the request. Except for `undo_last_action`, lot actions and `place_bid` require status `live`. `Assumption:` `set_increment` also works while paused.
+The team in `place_bid` comes from the logged-in user, never from the request. Except for `undo_last_action`, lot actions and `place_bid` require status `live`.
 
-Error codes: `FORBIDDEN`, `NOT_LIVE`, `BIDDING_CLOSED`, `OUTBID`, `ALREADY_HIGHEST`, `OVER_MAX_BID`, `SQUAD_FULL`, `LOT_ALREADY_OPEN`, `PLAYER_UNAVAILABLE`, `DECISION_NOT_READY`, `NO_BIDS`, `NOTHING_TO_UNDO`, `AUCTION_ALREADY_ACTIVE`, `SETUP_INVALID`, `ALREADY_STARTED`, `NOT_PAUSED`, `NOT_FOUND`, `INCREMENT_INVALID`, `ALREADY_DECIDED`, `UNDO_CHANGED`.
+Error codes: `FORBIDDEN`, `NOT_LIVE`, `BIDDING_CLOSED`, `OUTBID`, `ALREADY_HIGHEST`, `OVER_MAX_BID`, `SQUAD_FULL`, `LOT_ALREADY_OPEN`, `PLAYER_UNAVAILABLE`, `DECISION_NOT_READY`, `NO_BIDS`, `NOTHING_TO_UNDO`, `AUCTION_ALREADY_ACTIVE`, `SETUP_INVALID`, `ALREADY_STARTED`, `NOT_PAUSED`, `NOT_FOUND`, `ALREADY_DECIDED`, `UNDO_CHANGED`.
 
 `SETUP_INVALID` lists every problem in the error's details, as JSON: `TOO_FEW_TEAMS`, `TEAMS_WITHOUT_MANAGER` (with the team names), `TOO_FEW_PLAYERS` and `BUDGET_TOO_LOW` (with the numbers `needed` and `found`).
 
@@ -180,7 +196,7 @@ Admin functions begin with `lock_auction_as_admin`, which checks the role and lo
 
 `place_bid` locks the manager's team row and then the auction row, and reads the time only after that. Of two bids sent together, the second is checked against the first one's result.
 
-Setup screens can also receive `SETUP_LOCKED`, `BASE_PRICE_TOO_LOW`, `PLAYER_ALREADY_OFFERED` and `NOT_A_MANAGER` when a direct edit is refused. The code is the error's message.
+Setup screens can also receive `SETUP_LOCKED`, `BASE_PRICE_TOO_LOW`, `INCREMENT_INVALID`, `PLAYER_ALREADY_OFFERED` and `NOT_A_MANAGER` when a direct edit is refused. The code is the error's message.
 
 ### Server routes
 
@@ -206,7 +222,7 @@ The two admin routes verify the caller's admin role before using the secret key.
 - Row Level Security is on for every table.
 - Anonymous visitors and managers can read non-draft rows of `auctions` only; all other auction data comes through `get_auction_state`. Users can read their own profile, and admins can read every profile.
 - Admins can edit setup tables. Nobody can write `lots`, `bids` or `actions`, or change an auction's status, except through the functions.
-- After Start, the database rejects changes to sport, budget, squad sizes and lowest base price, and the increment changes only through `set_increment`.
+- After Start, the database rejects changes to sport, budget, squad sizes, lowest base price and increments.
 - `Assumption:` teams can be added or removed only before Start, because Start checks the setup against the number of teams. Renaming a team or changing its manager stays possible.
 - `Assumption:` only a draft auction can be deleted. An account that manages a team cannot be deleted.
 - Public sign-up is disabled in Supabase. The first admin is created by hand in the Supabase dashboard, following [FIRST_ADMIN.md](FIRST_ADMIN.md).

@@ -166,9 +166,15 @@ Every task here is database work and includes pgTAP tests for success and for ea
 - **Work:** Let the admin paste many players from a spreadsheet and check them before adding. Store and show each player's position and type.
 - **Done when:** An admin can add more than 200 invented players in one step, a wrong row is explained and nothing is added, and everyone sees the position and type of the player on offer.
 
+### T23. Automatic bid increments by price
+- **Requirements:** R12
+- **Depends on:** T07, T12, T18, T22
+- **Work:** Let the admin set increments for different price levels before Start, and use them for every next bid. Remove the increment control from the live screen.
+- **Done when:** pgTAP proves the next bid around every level boundary and after an undo across one, invalid levels are refused with a clear message, and nobody can change increments after Start.
+
 ### T21. Rehearsal and launch
 - **Requirements:** R4, R5, R27, R28
-- **Depends on:** T03, T19, T20, T22, H5, H6
+- **Depends on:** T03, T19, T20, T22, T23, H5, H6
 - **Work:** Write a one-page event-day guide, then rehearse on production with separate devices, including one connection loss and one undo.
 - **Done when:** The owner confirms the rehearsal passed, rehearsal data is removed, no paid plan is active, and the repository contains no secrets or real student data.
 
@@ -187,7 +193,7 @@ Every task here is database work and includes pgTAP tests for success and for ea
 | R9 | T17 | R23 | T06, T07, T10 |
 | R10 | T10, T18, T19 | R24 | T11, T12 |
 | R11 | T11, T18 | R25 | T06, T07, T10, T12, T17 |
-| R12 | T11, T18 | R26 | T04, T20 |
+| R12 | T11, T18, T23 | R26 | T04, T20 |
 | R13 | T13, T18, T19 | R27 | T02, T06, T09, T21 |
 | R14 | T14, T18, T19 | R28 | T03, T21 |
 | R29 | T22 | | |
