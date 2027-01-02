@@ -68,6 +68,10 @@ export default async function SetupPage(props: PageProps<"/admin/auctions/[id]/s
               max_squad: String(auction.max_squad),
               min_base_price: String(auction.min_base_price),
               increment: String(auction.increment),
+              levels: auction.higher_from.map((from, index) => ({
+                from: String(from),
+                increment: String(auction.higher_increments[index]),
+              })),
             }}
             submitLabel={started ? "Save name" : "Save settings"}
             started={started}

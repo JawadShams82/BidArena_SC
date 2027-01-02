@@ -22,7 +22,6 @@ import { ActionBar, CloseBidding, RefusalMessage } from "./action-bar";
 import { BetweenPlayers } from "./between-players";
 import { BidDisplay } from "./bid-display";
 import { BidHistory } from "./bid-history";
-import { IncrementForm } from "./increment-form";
 import { PlayerCard } from "./player-card";
 import { PlayerPicker, type PickerPlayer } from "./player-picker";
 import { RoomHeader } from "./room-header";
@@ -129,18 +128,9 @@ export function ControlRoomView(props: ControlRoomViewProps) {
         </div>
 
         {!ended && (
-          <div className="contents xl:order-1 xl:flex xl:flex-col xl:gap-6">
-            <Card title="Players" className="md:order-3">
-              <PlayerPicker state={state} players={players} actions={actions} />
-            </Card>
-            <Card title="Increment" className="max-md:order-1 md:order-6">
-              <IncrementForm
-                key={state.auction.increment}
-                current={state.auction.increment}
-                actions={actions}
-              />
-            </Card>
-          </div>
+          <Card title="Players" className="md:order-3 xl:order-1">
+            <PlayerPicker state={state} players={players} actions={actions} />
+          </Card>
         )}
         <Card title="Teams" className="md:order-4 xl:order-3">
           <ul className="grid gap-3">

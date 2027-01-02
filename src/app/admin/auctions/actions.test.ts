@@ -44,6 +44,7 @@ const settings = {
   min_base_price: "500",
   increment: "100",
 };
+const input = { ...settings, levels: [] };
 function form(values: Record<string, string>) {
   const data = new FormData();
   for (const [name, value] of Object.entries(values)) data.set(name, value);
@@ -58,7 +59,7 @@ beforeEach(() => {
 
 test("a manager cannot run any admin action", async () => {
   calls.role = "manager";
-  const state = { input: settings };
+  const state = { input };
   const team = { name: "" };
   const attempts = {
     createAuction: () => actions.createAuction(state, form(settings)),
@@ -92,13 +93,27 @@ test("every admin action starts by checking the role", () => {
 test("a new auction opens its setup page", async () => {
   calls.result = { data: { id: "abc" } };
   await expect(
-    actions.createAuction({ input: settings }, form(settings)),
+    actions.createAuction({ input }, form(settings)),
   ).rejects.toThrow("redirect /admin/auctions/abc/setup");
+});
+
+test("higher increments are saved with the other settings", async () => {
+  calls.result = { data: [{ id: "a" }] };
+  const sent = form(settings);
+  sent.append("level_from", "1000");
+  sent.append("level_increment", "200");
+  expect(await actions.updateSettings("a", { input }, sent)).toMatchObject({
+    saved: true,
+    input: { levels: [{ from: "1000", increment: "200" }] },
+  });
+  expect(calls.writes).toMatchObject([
+    ["update", { increment: 100, higher_from: [1000], higher_increments: [200] }],
+  ]);
 });
 
 test("refused settings keep what was typed and write nothing", async () => {
   const typed = { ...settings, budget: "-1" };
-  const state = await actions.createAuction({ input: settings }, form(typed));
+  const state = await actions.createAuction({ input }, form(typed));
   expect(state.input.budget).toBe("-1");
   expect(state.errors?.budget).toBeTruthy();
   expect(calls.writes).toEqual([]);
@@ -108,7 +123,7 @@ test("after Start only the name is sent", async () => {
   calls.result = { data: [{ id: "a" }] };
   const state = await actions.renameAuction(
     "a",
-    { input: settings },
+    { input },
     form({ name: "New name" }),
   );
   expect(calls.writes).toEqual([["update", { name: "New name" }]]);
@@ -117,7 +132,7 @@ test("after Start only the name is sent", async () => {
 
 test("a refusal from the database is explained", async () => {
   calls.result = { error: { code: "P0001", message: "SETUP_LOCKED" } };
-  const state = await actions.updateSettings("a", { input: settings }, form(settings));
+  const state = await actions.updateSettings("a", { input }, form(settings));
   expect(state.error).toBe("This cannot change after the auction starts.");
 });
 

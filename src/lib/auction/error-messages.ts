@@ -21,7 +21,8 @@ const messages = {
   NOT_PAUSED: "The auction is not paused.",
   LOT_ALREADY_OPEN: "Finish with the current player first.",
   PLAYER_UNAVAILABLE: "This player cannot be offered. Choose another.",
-  INCREMENT_INVALID: "Enter a whole number above 0.",
+  INCREMENT_INVALID:
+    "Each higher increment must start above the one before it, and add at least 1 point.",
   BIDDING_CLOSED: "Bidding has closed for this player.",
   OUTBID: "Outbid. Check the new amount before you bid again.",
   ALREADY_HIGHEST: "You're the highest bidder.",

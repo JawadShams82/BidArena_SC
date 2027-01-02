@@ -3,8 +3,14 @@
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { FormField, SelectField } from "@/components/ui/form-field";
-import { sportLabel, sports, type SettingsInput } from "@/lib/auction/settings";
+import {
+  sportLabel,
+  sports,
+  type SettingsField,
+  type SettingsInput,
+} from "@/lib/auction/settings";
 import type { SettingsState } from "./actions";
+import { IncrementLevels } from "./increment-levels";
 
 type SettingsFormProps = {
   action: (state: SettingsState, form: FormData) => Promise<SettingsState>;
@@ -25,7 +31,7 @@ export function SettingsForm({
 }: SettingsFormProps) {
   const [state, submit, pending] = useActionState(action, { input: initial });
   const { input, errors = {} } = state;
-  const field = (name: keyof SettingsInput) => ({
+  const field = (name: SettingsField) => ({
     name,
     defaultValue: input[name],
     error: errors[name],
@@ -76,11 +82,12 @@ export function SettingsForm({
         />
         <FormField
           label="Increment (pts)"
-          help="How much each new bid adds."
+          help="How much each new bid adds, until a higher level below."
           inputMode="numeric"
           {...field("increment")}
         />
       </div>
+      <IncrementLevels sent={input.levels} errors={errors.levels} started={started} />
       <FormResult error={state.error} saved={state.saved} pending={pending} />
       <Button
         type="submit"
